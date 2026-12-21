@@ -1,0 +1,127 @@
+# Orders chart values for minikube. The PostgreSQL cluster and Pooler are installed separately.
+
+orders:
+  # make k8s-build builds the image inside Minikube.
+  image:
+    repository: rust-clean-orders
+    tag: local
+    pullPolicy: Never
+
+  replicas: 2
+
+  # The memory limit exceeds the request, giving Orders Burstable QoS.
+  resources:
+    requests: { cpu: "1", memory: 512Mi }
+    limits: { cpu: "1", memory: 2000Mi }
+
+  # After SIGTERM, fail readiness checks before closing the HTTP listener.
+  shutdownDrainDelayMs: 5000
+  # Allow time for draining, worker shutdown and the Kafka flush.
+  terminationGracePeriodSeconds: 80
+
+  environment: minikube
+  logLevel: info,tokio_postgres=warn,sqlx::postgres::notice=warn,opentelemetry=warn,opentelemetry_sdk=warn
+  tracing:
+    endpoint: http://otel-collector:4317
+    sampleRatio: "1.0"
+
+  env:
+    APP__DB__CONNECTION__MAX_CONNECTIONS: "50"
+
+  probes:
+    startup: { httpGet: { path: /live, port: http }, periodSeconds: 2, timeoutSeconds: 1, failureThreshold: 30 }
+    liveness: { httpGet: { path: /live, port: http }, periodSeconds: 10, timeoutSeconds: 1, failureThreshold: 3 }
+    readiness: { httpGet: { path: /ready, port: http }, periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 2, successThreshold: 1 }
+
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+# Postgres: CloudNativePG services and secret (deploy/k8s/postgres).
+postgres:
+  poolerHost: orders-pg-pooler-rw
+  migrationsHost: orders-pg-rw
+  port: 5432
+  dbname: orders
+  user: orders
+  passwordSecret: orders-pg-app
+
+# Set volume ownership explicitly for the Minikube hostPath provisioner.
+initImage: busybox:1.37.0
+
+# Service dependencies: one node, the same images as docker-compose.yml.
+kafka:
+  image: apache/kafka:4.3.1
+  storage: 2Gi
+  resources:
+    requests: { cpu: 250m, memory: 768Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+search:
+  enabled: false
+
+mocks:
+  image: rust-clean-orders-mocks:local
+  billingStorage: 1Gi
+
+elasticsearch:
+  image: elasticsearch:9.5.5
+  javaOpts: -Xms512m -Xmx512m
+  storage: 2Gi
+  resources:
+    requests: { cpu: 250m, memory: 1Gi }
+    limits: { cpu: "1", memory: 1536Mi }
+
+kibana:
+  image: kibana:9.5.5
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+# Share Compose settings where possible. Kubernetes overrides live in files/k8s.
+observability:
+  otelCollector:
+    image: otel/opentelemetry-collector-contrib:0.162.0
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: 500m, memory: 1Gi }
+
+  tempo:
+    image: grafana/tempo:3.1.0
+    storage: 5Gi
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: "1", memory: 1Gi }
+
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    retention: 7d
+    storage: 5Gi
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { cpu: "1", memory: 2Gi }
+
+  loki:
+    image: grafana/loki:3.7.8
+    storage: 5Gi
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: "1", memory: 1Gi }
+
+  alloy:
+    image: grafana/alloy:v1.20.1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+
+  grafana:
+    image: grafana/grafana:13.2.3
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: "1", memory: 1Gi }

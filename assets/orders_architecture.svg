@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="596" viewBox="0 0 900 596" role="img" aria-labelledby="title description">
+  <title id="title">Orders service data flows</title>
+  <desc id="description">A browser, app, or calling service exchanges HTTP requests and responses with Orders. Orders reads and writes order data in PostgreSQL, queries and updates the optional Elasticsearch index, and publishes order snapshots to Kafka and consumes them for search. Kafka also holds retry and dead-letter records. It requests product details from Catalog and submits or looks up payment and refund operations in Billing.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#34516a"/>
+    </marker>
+    <marker id="event-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#8a481c"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172f46; }
+      .title { font-size: 30px; font-weight: 720; }
+      .system { font-size: 21px; font-weight: 700; }
+      .service { font-size: 32px; font-weight: 720; fill: #fff; }
+      .service-detail { font-size: 15px; fill: #e1f4ef; }
+      .detail { font-size: 15px; fill: #344f66; }
+      .label { font-size: 13px; font-weight: 620; fill: #254964; }
+      .event-label { fill: #783e19; }
+      .card { stroke-width: 1.5; }
+      .client { fill: #eef4fc; stroke: #93afcb; }
+      .state { fill: #eaf3f8; stroke: #88adc0; }
+      .integration { fill: #f3edfc; stroke: #aa96cb; }
+      .events { fill: #fff3e7; stroke: #c8986b; }
+      .flow { fill: none; stroke: #34516a; stroke-width: 2; marker-end: url(#arrow); }
+      .two-way { marker-start: url(#arrow); }
+      .event { fill: none; stroke: #8a481c; stroke-width: 2; stroke-dasharray: 6 4; marker-end: url(#event-arrow); }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="898" height="594" rx="18" fill="#f7f9fc" stroke="#cbd7e3" stroke-width="1.5"/>
+  <text class="title" x="30" y="49">Orders service data flows</text>
+
+  <rect class="card client" x="350" y="74" width="200" height="68" rx="10"/>
+  <text class="system" x="450" y="101" text-anchor="middle">API client</text>
+  <text class="detail" x="450" y="125" text-anchor="middle">Browser, app or service</text>
+
+  <rect x="350" y="185" width="200" height="380" rx="13" fill="#164b49"/>
+  <text class="service" x="450" y="365" text-anchor="middle">Orders</text>
+  <text class="service-detail" x="450" y="392" text-anchor="middle">Order lifecycle API</text>
+
+  <path class="flow" d="M430 143V184"/>
+  <text class="label" x="419" y="168" text-anchor="end">HTTP request</text>
+  <path class="flow" d="M470 184V143"/>
+  <text class="label" x="481" y="168">JSON response</text>
+
+  <rect class="card state" x="30" y="192" width="195" height="104" rx="10"/>
+  <text class="system" x="47" y="222">PostgreSQL</text>
+  <text class="detail" x="47" y="247">Orders and billing ops</text>
+  <text class="detail" x="47" y="269">Order state and outbox</text>
+  <path class="flow two-way" d="M226 248H349"/>
+  <text class="label" x="287" y="236" text-anchor="middle">Read / write SQL</text>
+
+  <rect class="card state" x="30" y="318" width="195" height="104" rx="10"/>
+  <text class="system" x="47" y="348">Elasticsearch</text>
+  <text class="detail" x="47" y="373">Versioned order index</text>
+  <text class="detail" x="47" y="395">Optional search storage</text>
+  <path class="flow" d="M349 365H226"/>
+  <text class="label" x="287" y="354" text-anchor="middle">Query / upsert</text>
+  <path class="flow" d="M226 392H349"/>
+  <text class="label" x="287" y="413" text-anchor="middle">Search hits</text>
+
+  <rect class="card events" x="30" y="444" width="195" height="121" rx="10"/>
+  <text class="system" x="47" y="475">Kafka</text>
+  <text class="detail" x="47" y="501">orders.events.v1</text>
+  <text class="detail" x="47" y="524">Retry and dead-letter</text>
+  <text class="detail" x="47" y="546">topics</text>
+  <path class="event" d="M349 479H226"/>
+  <text class="label event-label" x="287" y="467" text-anchor="middle">Publish snapshots</text>
+  <path class="event" d="M226 532H349"/>
+  <text class="label event-label" x="287" y="510" text-anchor="middle">
+    <tspan x="287">Consume events</tspan>
+    <tspan x="287" dy="15">for search</tspan>
+  </text>
+
+  <rect class="card integration" x="675" y="192" width="195" height="104" rx="10"/>
+  <text class="system" x="692" y="222">Catalog API</text>
+  <text class="detail" x="692" y="247">Names, SKUs and prices</text>
+  <text class="detail" x="692" y="269">Product availability</text>
+  <path class="flow" d="M551 230H674"/>
+  <text class="label" x="612" y="218" text-anchor="middle">Look up IDs</text>
+  <path class="flow" d="M674 267H551"/>
+  <text class="label" x="612" y="255" text-anchor="middle">Product details</text>
+
+  <rect class="card integration" x="675" y="341" width="195" height="119" rx="10"/>
+  <text class="system" x="692" y="372">Billing API</text>
+  <text class="detail" x="692" y="398">Payments and refunds</text>
+  <text class="detail" x="692" y="422">Pending or final status</text>
+  <path class="flow" d="M551 383H674"/>
+  <text class="label" x="612" y="357" text-anchor="middle">
+    <tspan x="612">Submit or</tspan>
+    <tspan x="612" dy="15">check status</tspan>
+  </text>
+  <path class="flow" d="M674 426H551"/>
+  <text class="label" x="612" y="414" text-anchor="middle">Operation status</text>
+</svg>

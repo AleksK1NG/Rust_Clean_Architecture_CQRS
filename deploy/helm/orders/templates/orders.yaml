@@ -1,0 +1,109 @@
+{{- $c := .Values.orders }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+    {{- include "orders.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $c.replicas }}
+  # Wait for a new pod to become ready before terminating an old one.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders
+        {{- include "orders.labels" $ | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: {{ $c.terminationGracePeriodSeconds }}
+      # Use a numeric UID so Kubernetes can verify runAsNonRoot for the distroless image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orders
+          image: "{{ $c.image.repository }}:{{ $c.image.tag }}"
+          imagePullPolicy: {{ $c.image.pullPolicy }}
+          ports:
+            - { name: http, containerPort: 8080, protocol: TCP }
+          env:
+            - { name: APP__SERVICE__ENVIRONMENT, value: {{ $c.environment | quote }} }
+            - { name: APP__SERVICE__SHUTDOWN_DRAIN_DELAY_MS, value: {{ $c.shutdownDrainDelayMs | quote }} }
+            - { name: APP__LOGGING__LEVEL, value: {{ $c.logLevel | quote }} }
+            - { name: APP__OTEL__ENDPOINT, value: {{ $c.tracing.endpoint | quote }} }
+            - { name: APP__OTEL__SAMPLE_RATIO, value: {{ $c.tracing.sampleRatio | quote }} }
+            - { name: APP__DB__MIGRATIONS__HOST, value: {{ .Values.postgres.migrationsHost | quote }} }
+            - { name: APP__DB__CONNECTION__HOST, value: {{ .Values.postgres.poolerHost | quote }} }
+            {{- range $section := list "CONNECTION" "MIGRATIONS" }}
+            - { name: APP__DB__{{ $section }}__PORT, value: {{ $.Values.postgres.port | quote }} }
+            - { name: APP__DB__{{ $section }}__DBNAME, value: {{ $.Values.postgres.dbname | quote }} }
+            - { name: APP__DB__{{ $section }}__USER, value: {{ $.Values.postgres.user | quote }} }
+            - name: APP__DB__{{ $section }}__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.postgres.passwordSecret }}
+                  key: password
+            {{- end }}
+            - { name: APP__KAFKA__BROKERS, value: "kafka:9092" }
+            - { name: APP__HTTP__ADDR, value: "0.0.0.0:8080" }
+            - { name: APP__OTEL__ENABLED, value: "true" }
+            - { name: APP__ORDERS__CATALOG__ENDPOINT, value: "http://catalog-mock:8080" }
+            - { name: APP__ORDERS__BILLING__ENDPOINT, value: "http://billing-mock:8080" }
+            - { name: APP__ELASTICSEARCH__ENABLED, value: {{ $.Values.search.enabled | quote }} }
+            - { name: APP__ELASTICSEARCH__URLS, value: "http://elasticsearch:9200" }
+            {{- range $key, $value := $c.env }}
+            - { name: {{ $key }}, value: {{ $value | quote }} }
+            {{- end }}
+          startupProbe:
+            {{- toYaml $c.probes.startup | nindent 12 }}
+          livenessProbe:
+            {{- toYaml $c.probes.liveness | nindent 12 }}
+          readinessProbe:
+            {{- toYaml $c.probes.readiness | nindent 12 }}
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+    {{- include "orders.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: orders
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+{{- if $c.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orders
+  labels:
+    app.kubernetes.io/name: orders
+    {{- include "orders.labels" $ | nindent 4 }}
+spec:
+  minAvailable: {{ $c.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+{{- end }}

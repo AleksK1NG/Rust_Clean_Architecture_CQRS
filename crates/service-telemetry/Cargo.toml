@@ -1,0 +1,30 @@
+# General telemetry of the service: logs and tracks are always, the rest according to features.
+# All telemetry-*, tokio-async-context and tokio-async-context-macros: Cargo reads the manifests of optional path dependencies.
+[package]
+name = "service-telemetry"
+description = "Service telemetry facade over telemetry-tracing, telemetry-metrics, telemetry-axum and telemetry-tonic"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[features]
+default = []
+# Prometheus; together with axum and tonic, includes their metrics.
+metrics = ["dep:telemetry-metrics", "telemetry-axum?/metrics", "telemetry-tonic?/metrics"]
+# HTTP server layers and Kubernetes samples.
+axum = ["dep:telemetry-axum"]
+# Interceptors of the gRPC server.
+tonic = ["dep:telemetry-tonic"]
+
+[dependencies]
+telemetry-tracing = { path = "../telemetry-tracing" }
+telemetry-metrics = { path = "../telemetry-metrics", optional = true }
+telemetry-axum = { path = "../telemetry-axum", optional = true }
+telemetry-tonic = { path = "../telemetry-tonic", optional = true }
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
+
+[lints]
+workspace = true

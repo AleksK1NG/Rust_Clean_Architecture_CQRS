@@ -1,0 +1,93 @@
+// Read pod logs from the orders namespace through the Kubernetes API.
+
+discovery.kubernetes "pods" {
+  role = "pod"
+
+  namespaces {
+    names = ["orders"]
+  }
+}
+
+// Identify services by application name or by CloudNativePG cluster or pooler.
+discovery.relabel "orders_pods" {
+  targets = discovery.kubernetes.pods.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+    regex         = "(.+)"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_cnpg_io_poolerName"]
+    regex         = "(.+)"
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_orders_io_dc"]
+    target_label  = "dc"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.orders_pods.output
+  forward_to = [loki.process.orders_service.receiver]
+}
+
+// Keep request and trace IDs as structured metadata, as in Compose.
+loki.process "orders_service" {
+  stage.match {
+    selector = "{service=\"orders\"}"
+
+    stage.json {
+      expressions = {
+        timestamp  = "timestamp",
+        level      = "level",
+        trace_id   = "spans[?trace_id] | [0].trace_id",
+        request_id = "spans[?request_id] | [0].request_id",
+      }
+    }
+
+    stage.timestamp {
+      source = "timestamp"
+      format = "RFC3339Nano"
+    }
+
+    stage.labels {
+      values = {
+        level = "level",
+      }
+    }
+
+    stage.structured_metadata {
+      values = {
+        trace_id   = "trace_id",
+        request_id = "request_id",
+      }
+    }
+  }
+
+  forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

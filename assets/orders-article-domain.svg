@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="520" viewBox="0 0 1160 520" role="img">
+<title>Order checkout and private delivery details</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#44647e"/></marker></defs>
+<rect width="1160" height="520" rx="14" fill="#f4f7fb"/>
+<path d="M0 0H1160V90H0Z" fill="#102940"/>
+<g font-family="Arial,sans-serif" fill="#102940" font-size="19">
+<text x="30" y="32" fill="#8de1d6" font-size="15" font-weight="bold">ORDERS    /    DOMAIN MODEL</text>
+<text x="30" y="68" fill="white" font-size="29" font-weight="bold">What survives checkout?</text>
+<rect x="28" y="132" width="272" height="186" rx="10" fill="white" stroke="#adbfcc"/>
+<rect x="366" y="112" width="420" height="380" rx="10" fill="#e1f4ef" stroke="#00796c"/>
+<rect x="388" y="246" width="376" height="220" rx="8" fill="white"/>
+<rect x="850" y="126" width="280" height="154" rx="10" fill="#e2ecfc" stroke="#2258ae"/>
+<rect x="850" y="334" width="280" height="152" rx="10" fill="#eee7fe" stroke="#6544a5"/>
+<g font-weight="bold" font-size="23">
+<text x="48" y="170">CatalogProduct</text><text x="390" y="152" fill="#00796c">Order</text>
+<text x="410" y="283">OrderItem × 1…50</text><text x="869" y="165" fill="#2258ae">Search projection</text>
+<text x="869" y="372" fill="#6544a5">Delivery details</text></g>
+<text x="48" y="210">Current product offer</text><text x="48" y="244">List and sale prices</text><text x="48" y="278">Availability</text>
+<text x="390" y="187">Order number, customer, status, version</text><text x="390" y="219">Channel, shipping, totals, milestones</text>
+<text x="410" y="320">Product ID, SKU, title, description</text><text x="410" y="354">Gallery, brand, model, attributes</text><text x="410" y="388">Quantity, prices, discount, tax</text><text x="410" y="433" fill="#00796c">Frozen at checkout</text>
+<text x="869" y="204">Kafka → Elasticsearch</text><text x="869" y="238">All commercial lines</text>
+<text x="869" y="408">Recipient and address</text><text x="869" y="444">PostgreSQL · GET by ID</text>
+<g stroke="#44647e" fill="none" stroke-width="3" marker-end="url(#arrow)"><path d="M300 226H333V350H385"/><path d="M786 184H845"/><path d="M786 408H845" stroke-dasharray="6 4"/></g>
+<text x="34" y="406" fill="#455c72">A catalog price change</text><text x="34" y="437" fill="#455c72">leaves the receipt intact.</text></g></svg>

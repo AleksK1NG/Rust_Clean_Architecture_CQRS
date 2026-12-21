@@ -1,0 +1,71 @@
+# Service formatting rules. See https://rust-lang.github.io/rustfmt/
+
+# Rust edition for parsing source code.
+edition = "2024"
+
+# Target line width. Long strings and macros may exceed it.
+max_width = 160
+
+# Keep chains of up to 120 characters on one line when possible.
+# The whole line, including indentation and the assignment, must fit within max_width.
+chain_width = 120
+
+# Indent with spaces.
+hard_tabs = false
+
+# Use four spaces per level.
+tab_spaces = 4
+
+# Preserve each file's line endings.
+newline_style = "Auto"
+
+# Derive thresholds for calls, arrays and structs from max_width.
+# The explicit chain_width takes precedence for method chains.
+use_small_heuristics = "Default"
+
+# Sort adjacent imports within each group separated by a blank line.
+reorder_imports = true
+
+# Sort adjacent external module declarations such as mod orders;.
+reorder_modules = true
+
+# Remove redundant nested parentheses, e.g. ((total)) becomes (total).
+remove_nested_parens = true
+
+# Omit the leading | on match arms. Keep separators between alternatives.
+match_arm_leading_pipes = "Never"
+
+# Combine adjacent #[derive(...)] attributes.
+merge_derives = true
+
+# Use Order { id } when a field and its initializer have the same name.
+use_field_init_shorthand = true
+
+# Leave legacy try!(expr) calls unchanged.
+use_try_shorthand = false
+
+# Make the ABI explicit, e.g. extern fn becomes extern "C" fn.
+force_explicit_abi = true
+
+# Keep short signatures inline and put each parameter on its own line when wrapping.
+fn_params_layout = "Tall"
+
+# Optional nightly settings, disabled by default.
+
+# Group imports by standard library, external crates and project modules.
+# group_imports = "StdExternalCrate"
+
+# Merge imports from the same crate within a group.
+# imports_granularity = "Crate"
+
+# Wrap long comments at comment_width.
+# wrap_comments = true
+
+# Set the target width for wrapped comments.
+# comment_width = 100
+
+# Convert block comments to line comments where possible.
+# normalize_comments = true
+
+# Split long string literals across source lines where possible.
+# format_strings = true

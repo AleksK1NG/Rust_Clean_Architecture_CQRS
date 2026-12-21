@@ -1,0 +1,13 @@
+# Exceptions for tests and #[cfg(test)] code. Regular examples do not inherit them.
+
+# Allow unwrap() when a missing value or an error should fail a test.
+allow-unwrap-in-tests = true
+
+# Allow expect() to explain test failures.
+allow-expect-in-tests = true
+
+# Allow print!, println!, eprint! and eprintln! in tests.
+allow-print-in-tests = true
+
+# Allow dbg! when inspecting test values.
+allow-dbg-in-tests = true

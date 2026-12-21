@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="618" viewBox="0 0 900 618" role="img" aria-labelledby="title description">
+  <title id="title">Who depends on whom?</title>
+  <desc id="description">Arrows follow imports for order confirmation. The HTTP adapter uses the command handler. The handler and PostgreSQL adapter depend on the port and shared database types. The domain has no database dependency.</desc>
+  <defs>
+    <marker id="arrow0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#234e77"/></marker>
+    <marker id="arrow1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#08735f"/></marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#a04819"/></marker>
+    <marker id="arrow3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#5b5290"/></marker>
+  </defs>
+  <rect width="900" height="618" rx="16" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#132f46">
+    <text x="32" y="34" font-size="15" fill="#08735f" font-weight="700" text-anchor="start">ORDERS    /    01</text>
+    <text x="32" y="72" font-size="28" fill="#234e77" font-weight="700" text-anchor="start">Who depends on whom?</text>
+    <text x="32" y="103" font-size="18" fill="#234e77" font-weight="400" text-anchor="start">Arrows point to types used in the code. Selected dependencies for confirmation.</text>
+    <rect x="300" y="128" width="300" height="78" rx="10" stroke="#234e77" stroke-width="1.5" fill="#eef5fc"/>
+    <text x="450" y="159" font-size="19" fill="#234e77" font-weight="700" text-anchor="middle">Axum handler</text>
+    <text x="450" y="185" font-size="16" fill="#234e77" font-weight="400" text-anchor="middle">orders / api / http</text>
+    <path d="M450 207 V247" stroke="#234e77" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow0)"/>
+    <rect x="300" y="250" width="300" height="78" rx="10" stroke="#08735f" stroke-width="1.5" fill="#e4f6ef"/>
+    <text x="450" y="281" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">ConfirmOrderCommandHandler</text>
+    <text x="450" y="307" font-size="16" fill="#08735f" font-weight="400" text-anchor="middle">orders / usecase / commands</text>
+    <rect x="38" y="391" width="246" height="78" rx="10" stroke="#08735f" stroke-width="1.5" fill="#e4f6ef"/>
+    <text x="161" y="422" font-size="19" fill="#08735f" font-weight="700" text-anchor="middle">Order</text>
+    <text x="161" y="448" font-size="16" fill="#08735f" font-weight="400" text-anchor="middle">domain aggregate</text>
+    <rect x="323" y="391" width="254" height="78" rx="10" stroke="#5b5290" stroke-width="1.5" fill="#f2effc"/>
+    <text x="450" y="422" font-size="19" fill="#5b5290" font-weight="700" text-anchor="middle">OrdersRepository</text>
+    <text x="450" y="448" font-size="16" fill="#5b5290" font-weight="400" text-anchor="middle">port defined by Orders</text>
+    <rect x="616" y="391" width="246" height="78" rx="10" stroke="#a04819" stroke-width="1.5" fill="#fff2e4"/>
+    <text x="739" y="422" font-size="19" fill="#a04819" font-weight="700" text-anchor="middle">DbPool</text>
+    <text x="739" y="448" font-size="16" fill="#a04819" font-weight="400" text-anchor="middle">pg-pool crate</text>
+    <path d="M345 329 V355 H161 V388" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <path d="M450 329 V388" stroke="#5b5290" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)"/>
+    <path d="M555 329 V355 H739 V388" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)"/>
+    <path d="M345 526 V498 H161 V472" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <path d="M450 526 V472" stroke="#5b5290" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)"/>
+    <path d="M555 526 V498 H739 V472" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)"/>
+    <rect x="285" y="527" width="330" height="78" rx="10" stroke="#234e77" stroke-width="1.5" fill="#eef5fc"/>
+    <text x="450" y="558" font-size="19" fill="#234e77" font-weight="700" text-anchor="middle">OrdersPgRepository</text>
+    <text x="450" y="584" font-size="16" fill="#234e77" font-weight="400" text-anchor="middle">PostgreSQL adapter</text>
+  </g>
+</svg>

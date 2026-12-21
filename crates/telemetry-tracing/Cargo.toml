@@ -1,0 +1,23 @@
+# Logs (JSON or text) and Traces of OpenTelemetry OTLP. copied by a single folder.
+[package]
+name = "telemetry-tracing"
+description = "Service logs (JSON or text) and OpenTelemetry OTLP traces"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
+tracing = "0.1.45"
+tracing-appender = "0.2.6"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "json"] }
+tracing-opentelemetry = "0.34"
+opentelemetry = "0.33"
+opentelemetry_sdk = { version = "0.33", features = ["rt-tokio"] }
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["trace", "grpc-tonic"] }
+
+[lints]
+workspace = true

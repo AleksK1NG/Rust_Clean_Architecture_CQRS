@@ -1,0 +1,1915 @@
+{
+  "info": {
+    "name": "Orders Microservice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Start with make docker-up-search. Run all folders or one folder at a time, in order. Each scenario creates its own demo data. For manual Send, repeat pending GET requests until successful."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:18080",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "10000000-0000-4000-8000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "order_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "second_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "payment_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cursor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "first_hit",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attempts",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health Checks",
+      "description": "Check the HTTP server and dependency readiness.",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "live"
+              ]
+            },
+            "description": "Verify that the server is running.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Liveness (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/ready",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "Verify that Orders is ready to serve requests.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Readiness (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Order Checkout",
+      "description": "Create, pay for and complete a pickup order.",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Start a fresh scenario with two MacBook Pros for pickup. Save the server-generated order ID.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"order_id\", \"second_id\", \"operation_id\", \"payment_id\", \"cursor\", \"first_hit\", \"attempts\"]) {",
+                  "    pm.collectionVariables.unset(key);",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set(\"customer_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create order (HTTP 201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.customer_id).to.equal(pm.collectionVariables.get(\"customer_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(response.items[0].quantity).to.equal(2);",
+                  "    pm.expect(response.shipping).to.equal(\"0.00\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "    pm.expect(response.items[0].total).to.equal(response.total);",
+                  "",
+                  "    pm.collectionVariables.set(\"order_id\", response.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get created order",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}"
+              ]
+            },
+            "description": "Check that this order is created and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get created order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "confirm"
+              ]
+            },
+            "description": "Check that this order is confirmed and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Confirm order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"confirmed\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/pay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "pay"
+              ]
+            },
+            "description": "Request a full payment and save the asynchronous operation ID.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pay order (HTTP 202)\", () => {",
+                  "    pm.response.to.have.status(202);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"payment\");",
+                  "    pm.expect(response.amount).to.equal(\"3453.84\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(response.id);",
+                  "    pm.collectionVariables.set(\"payment_id\", response.id);",
+                  "",
+                  "    pm.collectionVariables.set(\"operation_id\", response.id);",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check payment status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/operations/{{operation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "operations",
+                "{{operation_id}}"
+              ]
+            },
+            "description": "When sending manually, repeat this GET while pending. The runner retries automatically.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Check payment status (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"operation_id\"));",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"payment\");",
+                  "",
+                  "    if (response.status === \"pending\") {",
+                  "        const attempts = Number(pm.collectionVariables.get(\"attempts\") || 0) + 1;",
+                  "",
+                  "        if (attempts >= 60) {",
+                  "            pm.execution.setNextRequest(null);",
+                  "        }",
+                  "",
+                  "        pm.expect(attempts, \"payment still pending after 60 reads\").to.be.below(60);",
+                  "        pm.collectionVariables.set(\"attempts\", String(attempts));",
+                  "        pm.execution.setNextRequest(pm.info.requestId);",
+                  "        setTimeout(() => {}, 500);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "",
+                  "    pm.expect(response.status).to.equal(\"succeeded\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get paid order",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}"
+              ]
+            },
+            "description": "Check that this order is paid and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get paid order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"paid\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/complete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "complete"
+              ]
+            },
+            "description": "Check that this order is completed and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Complete order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"completed\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List customer orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders?customer_id={{customer_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                }
+              ]
+            },
+            "description": "Find the completed order in the customer history.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"List customer orders (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.some(order =>",
+                  "        order.id === pm.collectionVariables.get(\"order_id\") && order.status === \"completed\"",
+                  "    )).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Payment and Refund",
+      "description": "Create a separate paid order and refund the full amount.",
+      "item": [
+        {
+          "name": "Create order for refund",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Start a fresh scenario with two MacBook Pros for pickup. Save the server-generated order ID.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"order_id\", \"second_id\", \"operation_id\", \"payment_id\", \"cursor\", \"first_hit\", \"attempts\"]) {",
+                  "    pm.collectionVariables.unset(key);",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set(\"customer_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create order for refund (HTTP 201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.customer_id).to.equal(pm.collectionVariables.get(\"customer_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(response.items[0].quantity).to.equal(2);",
+                  "    pm.expect(response.shipping).to.equal(\"0.00\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "    pm.expect(response.items[0].total).to.equal(response.total);",
+                  "",
+                  "    pm.collectionVariables.set(\"order_id\", response.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "confirm"
+              ]
+            },
+            "description": "Check that this order is confirmed and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Confirm order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"confirmed\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/pay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "pay"
+              ]
+            },
+            "description": "Request a full payment and save the asynchronous operation ID.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pay order (HTTP 202)\", () => {",
+                  "    pm.response.to.have.status(202);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"payment\");",
+                  "    pm.expect(response.amount).to.equal(\"3453.84\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(response.id);",
+                  "    pm.collectionVariables.set(\"payment_id\", response.id);",
+                  "",
+                  "    pm.collectionVariables.set(\"operation_id\", response.id);",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check payment status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/operations/{{operation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "operations",
+                "{{operation_id}}"
+              ]
+            },
+            "description": "When sending manually, repeat this GET while pending. The runner retries automatically.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Check payment status (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"operation_id\"));",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"payment\");",
+                  "",
+                  "    if (response.status === \"pending\") {",
+                  "        const attempts = Number(pm.collectionVariables.get(\"attempts\") || 0) + 1;",
+                  "",
+                  "        if (attempts >= 60) {",
+                  "            pm.execution.setNextRequest(null);",
+                  "        }",
+                  "",
+                  "        pm.expect(attempts, \"payment still pending after 60 reads\").to.be.below(60);",
+                  "        pm.collectionVariables.set(\"attempts\", String(attempts));",
+                  "        pm.execution.setNextRequest(pm.info.requestId);",
+                  "        setTimeout(() => {}, 500);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "",
+                  "    pm.expect(response.status).to.equal(\"succeeded\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify payment before cancellation",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}"
+              ]
+            },
+            "description": "Check that this order is paid and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verify payment before cancellation (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"paid\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel paid order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "cancel"
+              ]
+            },
+            "description": "Request a full refund and save the asynchronous operation ID.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cancel paid order (HTTP 202)\", () => {",
+                  "    pm.response.to.have.status(202);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"refund\");",
+                  "    pm.expect(response.amount).to.equal(\"3453.84\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(response.id);",
+                  "    pm.expect(response.payment_id).to.equal(pm.collectionVariables.get(\"payment_id\"));",
+                  "",
+                  "    pm.collectionVariables.set(\"operation_id\", response.id);",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check refund status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/operations/{{operation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "operations",
+                "{{operation_id}}"
+              ]
+            },
+            "description": "When sending manually, repeat this GET while pending. The runner retries automatically.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Check refund status (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"operation_id\"));",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"refund\");",
+                  "",
+                  "    if (response.status === \"pending\") {",
+                  "        const attempts = Number(pm.collectionVariables.get(\"attempts\") || 0) + 1;",
+                  "",
+                  "        if (attempts >= 60) {",
+                  "            pm.execution.setNextRequest(null);",
+                  "        }",
+                  "",
+                  "        pm.expect(attempts, \"refund still pending after 60 reads\").to.be.below(60);",
+                  "        pm.collectionVariables.set(\"attempts\", String(attempts));",
+                  "        pm.execution.setNextRequest(pm.info.requestId);",
+                  "        setTimeout(() => {}, 500);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "",
+                  "    pm.expect(response.status).to.equal(\"succeeded\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get cancelled order",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}"
+              ]
+            },
+            "description": "Check that this order is cancelled and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get cancelled order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"cancelled\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Elasticsearch Search",
+      "description": "Requires search. Create two orders to exercise both pagination methods.",
+      "item": [
+        {
+          "name": "Create first search order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Start a fresh scenario with two MacBook Pros for pickup. Save the server-generated order ID.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"order_id\", \"second_id\", \"operation_id\", \"payment_id\", \"cursor\", \"first_hit\", \"attempts\"]) {",
+                  "    pm.collectionVariables.unset(key);",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set(\"customer_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create first search order (HTTP 201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.customer_id).to.equal(pm.collectionVariables.get(\"customer_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(response.items[0].quantity).to.equal(2);",
+                  "    pm.expect(response.shipping).to.equal(\"0.00\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "    pm.expect(response.items[0].total).to.equal(response.total);",
+                  "",
+                  "    pm.collectionVariables.set(\"order_id\", response.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create second search order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Create another order for the same customer and verify it has a new ID.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create second search order (HTTP 201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.customer_id).to.equal(pm.collectionVariables.get(\"customer_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(response.items[0].quantity).to.equal(2);",
+                  "    pm.expect(response.shipping).to.equal(\"0.00\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "    pm.expect(response.items[0].total).to.equal(response.total);",
+                  "",
+                  "    pm.expect(response.id).not.to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.collectionVariables.set(\"second_id\", response.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wait for indexing",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search?customer_id={{customer_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                }
+              ]
+            },
+            "description": "Repeat until both new orders appear. The runner retries automatically.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Wait for indexing (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    if (response.orders.length < 2) {",
+                  "        const attempts = Number(pm.collectionVariables.get(\"attempts\") || 0) + 1;",
+                  "",
+                  "        if (attempts >= 60) {",
+                  "            pm.execution.setNextRequest(null);",
+                  "        }",
+                  "",
+                  "        pm.expect(attempts, \"Orders missing from Elasticsearch after 60 reads\").to.be.below(60);",
+                  "        pm.collectionVariables.set(\"attempts\", String(attempts));",
+                  "        pm.execution.setNextRequest(pm.info.requestId);",
+                  "        setTimeout(() => {}, 500);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "",
+                  "    const expectedIds = [\"order_id\", \"second_id\"].map(key => pm.collectionVariables.get(key));",
+                  "",
+                  "    pm.expect(response.orders.map(order => order.id)).to.have.members(expectedIds);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by product name",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search?customer_id={{customer_id}}&query=MacBook%20Pro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                },
+                {
+                  "key": "query",
+                  "value": "MacBook Pro"
+                }
+              ]
+            },
+            "description": "Match the product name for this customer.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Search by product name (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    const expectedIds = [\"order_id\", \"second_id\"].map(key => pm.collectionVariables.get(key));",
+                  "",
+                  "    pm.expect(response.orders.map(order => order.id)).to.have.members(expectedIds);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by order ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search?order_id={{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "order_id",
+                  "value": "{{order_id}}"
+                }
+              ]
+            },
+            "description": "Find only the first order by its UUID.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Search by order ID (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.orders).to.have.length(1);",
+                  "    pm.expect(response.orders[0].id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search with filters",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search?customer_id={{customer_id}}&status=created&brand=Apple&min_unit_price=1599.00&product_id={{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                },
+                {
+                  "key": "status",
+                  "value": "created"
+                },
+                {
+                  "key": "brand",
+                  "value": "Apple"
+                },
+                {
+                  "key": "min_unit_price",
+                  "value": "1599.00"
+                },
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            },
+            "description": "Combine order status, product, manufacturer and price filters.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Search with filters (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    const expectedIds = [\"order_id\", \"second_id\"].map(key => pm.collectionVariables.get(key));",
+                  "",
+                  "    pm.expect(response.orders.map(order => order.id)).to.have.members(expectedIds);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read first cursor page",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search?customer_id={{customer_id}}&limit=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Keep the first hit and continuation token.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Read first cursor page (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.orders).to.have.length(1);",
+                  "    pm.expect(response.next_cursor).to.be.a(\"string\").and.not.empty;",
+                  "",
+                  "    pm.collectionVariables.set(\"first_hit\", response.orders[0].id);",
+                  "    pm.collectionVariables.set(\"cursor\", response.next_cursor);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Follow cursor",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search?customer_id={{customer_id}}&limit=1&cursor={{cursor}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                },
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}"
+                }
+              ]
+            },
+            "description": "Continue with the same filters and verify the second order.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Follow cursor (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.orders).to.have.length(1);",
+                  "    pm.expect([pm.collectionVariables.get(\"first_hit\"), response.orders[0].id]).to.have.members([",
+                  "        pm.collectionVariables.get(\"order_id\"),",
+                  "        pm.collectionVariables.get(\"second_id\")",
+                  "    ]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read numbered page",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/search/page?customer_id={{customer_id}}&limit=1&page=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "search",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Request the second page and check the exact total.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Read numbered page (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.orders).to.have.length(1);",
+                  "    pm.expect([pm.collectionVariables.get(\"first_hit\"), response.orders[0].id]).to.have.members([",
+                  "        pm.collectionVariables.get(\"order_id\"),",
+                  "        pm.collectionVariables.get(\"second_id\")",
+                  "    ]);",
+                  "    pm.expect(response.page).to.equal(2);",
+                  "    pm.expect(response.total).to.equal(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Error Handling",
+      "description": "Expected HTTP errors count as passing checks. Use the same customer to verify independent creation.",
+      "item": [
+        {
+          "name": "Create a valid order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Start a fresh scenario with two MacBook Pros for pickup. Save the server-generated order ID.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"order_id\", \"second_id\", \"operation_id\", \"payment_id\", \"cursor\", \"first_hit\", \"attempts\"]) {",
+                  "    pm.collectionVariables.unset(key);",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set(\"customer_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create a valid order (HTTP 201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.customer_id).to.equal(pm.collectionVariables.get(\"customer_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(response.items[0].quantity).to.equal(2);",
+                  "    pm.expect(response.shipping).to.equal(\"0.00\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "    pm.expect(response.items[0].total).to.equal(response.total);",
+                  "",
+                  "    pm.collectionVariables.set(\"order_id\", response.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat the same creation request",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Create another order for the same customer and verify it has a new ID.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Repeat the same creation request (HTTP 201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.customer_id).to.equal(pm.collectionVariables.get(\"customer_id\"));",
+                  "    pm.expect(response.status).to.equal(\"created\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(response.items[0].quantity).to.equal(2);",
+                  "    pm.expect(response.shipping).to.equal(\"0.00\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "    pm.expect(response.items[0].total).to.equal(response.total);",
+                  "",
+                  "    pm.expect(response.id).not.to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.collectionVariables.set(\"second_id\", response.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject client-assigned ID",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "The service generates order IDs.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  },\n  \"order_id\": \"{{order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject client-assigned ID (HTTP 400)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject zero quantity",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "Quantity must be positive.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 0\n    }\n  ],\n  \"sales_channel\": \"web\",\n  \"fulfillment_method\": \"pickup\",\n  \"recipient\": {\n    \"first_name\": \"Avery\",\n    \"last_name\": \"Example\",\n    \"email\": \"avery@example.test\",\n    \"phone\": \"+14155550142\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject zero quantity (HTTP 400)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get unknown order",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{$guid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{$guid}}"
+              ]
+            },
+            "description": "Look up a fresh UUID that does not belong to an order.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get unknown order (HTTP 404)\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "confirm"
+              ]
+            },
+            "description": "Check that this order is confirmed and its total is unchanged.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Confirm order (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.status).to.equal(\"confirmed\");",
+                  "    pm.expect(response.total).to.equal(\"3453.84\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject repeated confirmation",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "confirm"
+              ]
+            },
+            "description": "The confirmed order cannot be confirmed again.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject repeated confirmation (HTTP 409)\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay order",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/pay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "pay"
+              ]
+            },
+            "description": "Request a full payment and save the asynchronous operation ID.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pay order (HTTP 202)\", () => {",
+                  "    pm.response.to.have.status(202);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"payment\");",
+                  "    pm.expect(response.amount).to.equal(\"3453.84\");",
+                  "    pm.expect(response.currency).to.equal(\"USD\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(response.id);",
+                  "    pm.collectionVariables.set(\"payment_id\", response.id);",
+                  "",
+                  "    pm.collectionVariables.set(\"operation_id\", response.id);",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate payment",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/pay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "pay"
+              ]
+            },
+            "description": "Reject a second payment for the same order.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject duplicate payment (HTTP 409)\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check payment status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_id}}/operations/{{operation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{order_id}}",
+                "operations",
+                "{{operation_id}}"
+              ]
+            },
+            "description": "When sending manually, repeat this GET while pending. The runner retries automatically.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Check payment status (HTTP 200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.id).to.equal(pm.collectionVariables.get(\"operation_id\"));",
+                  "    pm.expect(response.order_id).to.equal(pm.collectionVariables.get(\"order_id\"));",
+                  "    pm.expect(response.kind).to.equal(\"payment\");",
+                  "",
+                  "    if (response.status === \"pending\") {",
+                  "        const attempts = Number(pm.collectionVariables.get(\"attempts\") || 0) + 1;",
+                  "",
+                  "        if (attempts >= 60) {",
+                  "            pm.execution.setNextRequest(null);",
+                  "        }",
+                  "",
+                  "        pm.expect(attempts, \"payment still pending after 60 reads\").to.be.below(60);",
+                  "        pm.collectionVariables.set(\"attempts\", String(attempts));",
+                  "        pm.execution.setNextRequest(pm.info.requestId);",
+                  "        setTimeout(() => {}, 500);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"attempts\", \"0\");",
+                  "",
+                  "    pm.expect(response.status).to.equal(\"succeeded\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,627 @@
+[
+  {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "sku": "APPLE-MACBOOK-PRO-14",
+    "title": "Apple MacBook Pro 14",
+    "description": "Laptop with m4 Pro, 24 GB memory, 512 GB SSD.",
+    "brand": "Apple",
+    "model": "MacBook Pro 14",
+    "category": "Laptops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/laptop.svg",
+      "http://127.0.0.1:18090/images/laptop-angle.svg"
+    ],
+    "attributes": {
+      "chip": "M4 Pro",
+      "memory": "24 GB memory",
+      "storage": "512 GB SSD"
+    },
+    "list_price": 169900,
+    "unit_price": 159900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000002",
+    "sku": "APPLE-IPHONE-16",
+    "title": "Apple iPhone 16",
+    "description": "iPhone 16 with 128 GB, A18, dual camera.",
+    "brand": "Apple",
+    "model": "iPhone 16",
+    "category": "Smartphones",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/phone.svg",
+      "http://127.0.0.1:18090/images/phone-angle.svg"
+    ],
+    "attributes": {
+      "storage": "128 GB",
+      "chip": "A18",
+      "feature": "dual camera"
+    },
+    "list_price": 79900,
+    "unit_price": 79900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000003",
+    "sku": "APPLE-AIRPODS-PRO",
+    "title": "Apple AirPods Pro",
+    "description": "Wireless headphones with active noise cancellation, USB-C charging case.",
+    "brand": "Apple",
+    "model": "AirPods Pro",
+    "category": "Audio",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/buds.svg",
+      "http://127.0.0.1:18090/images/buds-angle.svg"
+    ],
+    "attributes": {
+      "feature": "Active noise cancellation",
+      "connectivity": "USB-C charging case"
+    },
+    "list_price": 24900,
+    "unit_price": 24900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000004",
+    "sku": "APPLE-STUDIO-DISPLAY",
+    "title": "Apple Studio Display",
+    "description": "Desktop display with 27-inch 5K Retina display, Thunderbolt.",
+    "brand": "Apple",
+    "model": "Studio Display",
+    "category": "Displays",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/monitor.svg"
+    ],
+    "attributes": {
+      "feature": "27-inch 5K Retina display",
+      "connectivity": "Thunderbolt"
+    },
+    "list_price": 159900,
+    "unit_price": 159900,
+    "currency": "USD",
+    "available": false
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000005",
+    "sku": "APPLE-MACBOOK-PRO-16",
+    "title": "Apple MacBook Pro 16",
+    "description": "Laptop with m4 Pro, 48 GB memory, 1 TB SSD.",
+    "brand": "Apple",
+    "model": "MacBook Pro 16",
+    "category": "Laptops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/laptop.svg"
+    ],
+    "attributes": {
+      "chip": "M4 Pro",
+      "memory": "48 GB memory",
+      "storage": "1 TB SSD"
+    },
+    "list_price": 259900,
+    "unit_price": 249900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000006",
+    "sku": "APPLE-MACBOOK-AIR-13",
+    "title": "Apple MacBook Air 13",
+    "description": "Laptop with m4, 16 GB memory, 256 GB SSD.",
+    "brand": "Apple",
+    "model": "MacBook Air 13",
+    "category": "Laptops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/laptop.svg"
+    ],
+    "attributes": {
+      "chip": "M4",
+      "memory": "16 GB memory",
+      "storage": "256 GB SSD"
+    },
+    "list_price": 99900,
+    "unit_price": 99900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000007",
+    "sku": "APPLE-MACBOOK-AIR-15",
+    "title": "Apple MacBook Air 15",
+    "description": "Laptop with m4, 16 GB memory, 512 GB SSD.",
+    "brand": "Apple",
+    "model": "MacBook Air 15",
+    "category": "Laptops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/laptop.svg"
+    ],
+    "attributes": {
+      "chip": "M4",
+      "memory": "16 GB memory",
+      "storage": "512 GB SSD"
+    },
+    "list_price": 129900,
+    "unit_price": 119900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000008",
+    "sku": "APPLE-MAC-MINI",
+    "title": "Apple Mac mini",
+    "description": "Mac mini with m4, 16 GB memory, 256 GB SSD.",
+    "brand": "Apple",
+    "model": "Mac mini",
+    "category": "Desktops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/desktop.svg"
+    ],
+    "attributes": {
+      "feature": "M4",
+      "connectivity": "16 GB memory",
+      "design": "256 GB SSD"
+    },
+    "list_price": 59900,
+    "unit_price": 59900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000009",
+    "sku": "APPLE-MAC-STUDIO",
+    "title": "Apple Mac Studio",
+    "description": "Mac Studio with m4 Max, 36 GB memory, 512 GB SSD.",
+    "brand": "Apple",
+    "model": "Mac Studio",
+    "category": "Desktops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/desktop.svg"
+    ],
+    "attributes": {
+      "feature": "M4 Max",
+      "connectivity": "36 GB memory",
+      "design": "512 GB SSD"
+    },
+    "list_price": 199900,
+    "unit_price": 199900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000010",
+    "sku": "APPLE-IMAC",
+    "title": "Apple iMac",
+    "description": "Desktop display with m4, 24-inch Retina display, 16 GB memory.",
+    "brand": "Apple",
+    "model": "iMac",
+    "category": "Desktops",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/monitor.svg"
+    ],
+    "attributes": {
+      "feature": "M4",
+      "connectivity": "24-inch Retina display",
+      "design": "16 GB memory"
+    },
+    "list_price": 129900,
+    "unit_price": 129900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000011",
+    "sku": "APPLE-IPHONE-16-PRO",
+    "title": "Apple iPhone 16 Pro",
+    "description": "iPhone 16 Pro with 256 GB, A18 Pro, titanium frame.",
+    "brand": "Apple",
+    "model": "iPhone 16 Pro",
+    "category": "Smartphones",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/phone.svg"
+    ],
+    "attributes": {
+      "storage": "256 GB",
+      "chip": "A18 Pro",
+      "feature": "titanium frame"
+    },
+    "list_price": 99900,
+    "unit_price": 99900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000012",
+    "sku": "APPLE-IPHONE-16-PRO-MAX",
+    "title": "Apple iPhone 16 Pro Max",
+    "description": "iPhone 16 Pro Max with 512 GB, A18 Pro, 6.9-inch display.",
+    "brand": "Apple",
+    "model": "iPhone 16 Pro Max",
+    "category": "Smartphones",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/phone.svg"
+    ],
+    "attributes": {
+      "storage": "512 GB",
+      "chip": "A18 Pro",
+      "feature": "6.9-inch display"
+    },
+    "list_price": 119900,
+    "unit_price": 119900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000013",
+    "sku": "APPLE-IPAD-PRO",
+    "title": "Apple iPad Pro",
+    "description": "iPad Pro with 11-inch OLED display, M4, 256 GB.",
+    "brand": "Apple",
+    "model": "iPad Pro",
+    "category": "Tablets",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/tablet.svg"
+    ],
+    "attributes": {
+      "feature": "11-inch OLED display",
+      "connectivity": "M4",
+      "design": "256 GB"
+    },
+    "list_price": 99900,
+    "unit_price": 99900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000014",
+    "sku": "APPLE-IPAD-AIR",
+    "title": "Apple iPad Air",
+    "description": "iPad Air with 11-inch display, M3, 128 GB.",
+    "brand": "Apple",
+    "model": "iPad Air",
+    "category": "Tablets",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/tablet.svg"
+    ],
+    "attributes": {
+      "feature": "11-inch display",
+      "connectivity": "M3",
+      "design": "128 GB"
+    },
+    "list_price": 59900,
+    "unit_price": 59900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000015",
+    "sku": "APPLE-IPAD-MINI",
+    "title": "Apple iPad mini",
+    "description": "iPad mini with 8.3-inch display, A17 Pro, 128 GB.",
+    "brand": "Apple",
+    "model": "iPad mini",
+    "category": "Tablets",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/tablet.svg"
+    ],
+    "attributes": {
+      "feature": "8.3-inch display",
+      "connectivity": "A17 Pro",
+      "design": "128 GB"
+    },
+    "list_price": 49900,
+    "unit_price": 49900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000016",
+    "sku": "APPLE-AIRPODS-MAX",
+    "title": "Apple AirPods Max",
+    "description": "Over-ear headphones with spatial audio, active noise cancellation, USB-C.",
+    "brand": "Apple",
+    "model": "AirPods Max",
+    "category": "Audio",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/headset.svg"
+    ],
+    "attributes": {
+      "feature": "Spatial audio",
+      "connectivity": "active noise cancellation",
+      "design": "USB-C"
+    },
+    "list_price": 54900,
+    "unit_price": 54900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000017",
+    "sku": "SONY-WH-1000XM5",
+    "title": "Sony WH-1000XM5",
+    "description": "Over-ear headphones with adaptive sound control, Bluetooth, noise cancellation.",
+    "brand": "Sony",
+    "model": "WH-1000XM5",
+    "category": "Audio",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/headset.svg"
+    ],
+    "attributes": {
+      "feature": "Adaptive sound control",
+      "connectivity": "Bluetooth",
+      "design": "noise cancellation"
+    },
+    "list_price": 34900,
+    "unit_price": 34900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000018",
+    "sku": "APPLE-WATCH-SERIES-10",
+    "title": "Apple Watch Series 10",
+    "description": "Watch Series 10 with 42 mm, GPS, OLED display.",
+    "brand": "Apple",
+    "model": "Watch Series 10",
+    "category": "Wearables",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/watch.svg"
+    ],
+    "attributes": {
+      "feature": "42 mm",
+      "connectivity": "GPS",
+      "design": "OLED display"
+    },
+    "list_price": 39900,
+    "unit_price": 39900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000019",
+    "sku": "APPLE-WATCH-ULTRA-2",
+    "title": "Apple Watch Ultra 2",
+    "description": "Watch Ultra 2 with 49 mm, titanium, GPS and cellular.",
+    "brand": "Apple",
+    "model": "Watch Ultra 2",
+    "category": "Wearables",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/watch.svg"
+    ],
+    "attributes": {
+      "feature": "49 mm",
+      "connectivity": "titanium",
+      "design": "GPS and cellular"
+    },
+    "list_price": 79900,
+    "unit_price": 79900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000020",
+    "sku": "APPLE-PRO-DISPLAY-XDR",
+    "title": "Apple Pro Display XDR",
+    "description": "Desktop display with 32-inch 6K Retina display, Thunderbolt.",
+    "brand": "Apple",
+    "model": "Pro Display XDR",
+    "category": "Displays",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/monitor.svg"
+    ],
+    "attributes": {
+      "feature": "32-inch 6K Retina display",
+      "connectivity": "Thunderbolt"
+    },
+    "list_price": 499900,
+    "unit_price": 499900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000021",
+    "sku": "SAMSUNG-ODYSSEY-OLED-G9",
+    "title": "Samsung Odyssey OLED G9",
+    "description": "Desktop display with 49-inch curved panel, 240 Hz, ultrawide.",
+    "brand": "Samsung",
+    "model": "Odyssey OLED G9",
+    "category": "Displays",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/monitor.svg"
+    ],
+    "attributes": {
+      "feature": "49-inch curved panel",
+      "connectivity": "240 Hz",
+      "design": "ultrawide"
+    },
+    "list_price": 149900,
+    "unit_price": 149900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000022",
+    "sku": "NVIDIA-GEFORCE-RTX-5090",
+    "title": "NVIDIA GeForce RTX 5090",
+    "description": "Graphics card with 32 GB GDDR7, PCIe 5.0.",
+    "brand": "NVIDIA",
+    "model": "GeForce RTX 5090",
+    "category": "Graphics Cards",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/gpu.svg"
+    ],
+    "attributes": {
+      "memory": "32 GB GDDR7",
+      "interface": "PCIe 5.0"
+    },
+    "list_price": 209900,
+    "unit_price": 199900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000023",
+    "sku": "NVIDIA-GEFORCE-RTX-5080",
+    "title": "NVIDIA GeForce RTX 5080",
+    "description": "Graphics card with 16 GB GDDR7, PCIe 5.0.",
+    "brand": "NVIDIA",
+    "model": "GeForce RTX 5080",
+    "category": "Graphics Cards",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/gpu.svg"
+    ],
+    "attributes": {
+      "memory": "16 GB GDDR7",
+      "interface": "PCIe 5.0"
+    },
+    "list_price": 99900,
+    "unit_price": 99900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000024",
+    "sku": "NVIDIA-GEFORCE-RTX-5070-TI",
+    "title": "NVIDIA GeForce RTX 5070 Ti",
+    "description": "Graphics card with 16 GB GDDR7, PCIe 5.0.",
+    "brand": "NVIDIA",
+    "model": "GeForce RTX 5070 Ti",
+    "category": "Graphics Cards",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/gpu.svg"
+    ],
+    "attributes": {
+      "memory": "16 GB GDDR7",
+      "interface": "PCIe 5.0"
+    },
+    "list_price": 74900,
+    "unit_price": 74900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000025",
+    "sku": "AMD-RADEON-RX-9070-XT",
+    "title": "AMD Radeon RX 9070 XT",
+    "description": "Graphics card with 16 GB GDDR6, PCIe 5.0.",
+    "brand": "AMD",
+    "model": "Radeon RX 9070 XT",
+    "category": "Graphics Cards",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/gpu.svg"
+    ],
+    "attributes": {
+      "memory": "16 GB GDDR6",
+      "interface": "PCIe 5.0"
+    },
+    "list_price": 59900,
+    "unit_price": 59900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000026",
+    "sku": "APPLE-MAGIC-KEYBOARD",
+    "title": "Apple Magic Keyboard",
+    "description": "Magic Keyboard with low profile keys, USB-C, Bluetooth.",
+    "brand": "Apple",
+    "model": "Magic Keyboard",
+    "category": "Accessories",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/keyboard.svg"
+    ],
+    "attributes": {
+      "feature": "Low profile keys",
+      "connectivity": "USB-C",
+      "design": "Bluetooth"
+    },
+    "list_price": 9900,
+    "unit_price": 9900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000027",
+    "sku": "APPLE-MAGIC-MOUSE",
+    "title": "Apple Magic Mouse",
+    "description": "Magic Mouse with multi-Touch surface, USB-C.",
+    "brand": "Apple",
+    "model": "Magic Mouse",
+    "category": "Accessories",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/mouse.svg"
+    ],
+    "attributes": {
+      "feature": "Multi-Touch surface",
+      "connectivity": "USB-C"
+    },
+    "list_price": 7900,
+    "unit_price": 7900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000028",
+    "sku": "LOGITECH-MX-MASTER-3S",
+    "title": "Logitech MX Master 3S",
+    "description": "MX Master 3S with 8000 DPI, silent switches, Bluetooth.",
+    "brand": "Logitech",
+    "model": "MX Master 3S",
+    "category": "Accessories",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/mouse.svg"
+    ],
+    "attributes": {
+      "feature": "8000 DPI",
+      "connectivity": "silent switches",
+      "design": "Bluetooth"
+    },
+    "list_price": 9900,
+    "unit_price": 9900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000029",
+    "sku": "SAMSUNG-990-PRO-SSD",
+    "title": "Samsung 990 Pro SSD",
+    "description": "990 Pro SSD with 2 TB, NVMe, PCIe 4.0.",
+    "brand": "Samsung",
+    "model": "990 Pro SSD",
+    "category": "Storage",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/drive.svg"
+    ],
+    "attributes": {
+      "feature": "2 TB",
+      "connectivity": "NVMe",
+      "design": "PCIe 4.0"
+    },
+    "list_price": 17900,
+    "unit_price": 17900,
+    "currency": "USD",
+    "available": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000030",
+    "sku": "SANDISK-EXTREME-PORTABLE-SSD",
+    "title": "SanDisk Extreme Portable SSD",
+    "description": "Extreme Portable SSD with 1 TB, USB-C, portable design.",
+    "brand": "SanDisk",
+    "model": "Extreme Portable SSD",
+    "category": "Storage",
+    "image_urls": [
+      "http://127.0.0.1:18090/images/drive.svg"
+    ],
+    "attributes": {
+      "feature": "1 TB",
+      "connectivity": "USB-C",
+      "design": "portable design"
+    },
+    "list_price": 12900,
+    "unit_price": 12900,
+    "currency": "USD",
+    "available": true
+  }
+]

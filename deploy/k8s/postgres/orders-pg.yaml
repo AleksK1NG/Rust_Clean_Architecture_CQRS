@@ -1,0 +1,50 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: orders-pg
+  labels:
+    app.kubernetes.io/part-of: orders
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:18
+  enableSuperuserAccess: true
+
+  postgresql:
+    parameters:
+      max_connections: "300"
+
+  smartShutdownTimeout: 15
+
+  storage:
+    size: 2Gi
+
+  resources:
+    requests: { cpu: 500m, memory: 512Mi }
+    limits: { cpu: "1", memory: 512Mi }
+
+  bootstrap:
+    initdb:
+      database: orders
+      owner: orders
+
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: orders-pg-pooler-rw
+  labels:
+    app.kubernetes.io/part-of: orders
+spec:
+  cluster:
+    name: orders-pg
+  instances: 1
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+    parameters:
+      max_prepared_statements: "200"
+      default_pool_size: "100"
+      max_client_conn: "1000"
+      query_wait_timeout: "5"
+      server_login_retry: "1"
+      ignore_startup_parameters: extra_float_digits,options

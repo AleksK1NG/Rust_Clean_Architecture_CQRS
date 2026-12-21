@@ -1,0 +1,68 @@
+# Dashboards and trace links reference these fixed data source UIDs.
+# Double dollar signs preserve Grafana variables during provisioning.
+# Use Tempo in Grafana or follow the external link from Loki to the Jaeger UI.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      # Match the trace ID stored in Loki structured metadata.
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: -5m
+        spanEndTimeShift: 5m
+        customQuery: true
+        query: '{service="orders"} | trace_id="$${__trace.traceId}"'
+      # Use the HTTP route span attribute as a Prometheus label filter.
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: -5m
+        spanEndTimeShift: 5m
+        tags:
+          - key: http.route
+            value: route
+        queries:
+          - name: RPS by status
+            query: sum by (status) (rate(orders_http_requests_total{$$__tags}[1m]))
+          - name: Latency p99
+            query: histogram_quantile(0.99, sum by (le) (rate(orders_http_request_duration_seconds_bucket{$$__tags}[1m])))
+      nodeGraph:
+        enabled: true
+      search:
+        hide: false
+
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      maxLines: 1000
+      # Log → Trace by structured metadata trace_id.
+      derivedFields:
+        - name: Tempo
+          matcherType: label
+          matcherRegex: trace_id
+          datasourceUid: tempo
+          url: '$${__value.raw}'
+          urlDisplayLabel: Trace in Tempo
+        # The browser opens this link on the published Jaeger port.
+        - name: Jaeger
+          matcherType: label
+          matcherRegex: trace_id
+          url: 'http://localhost:16687/trace/$${__value.raw}'
+          urlDisplayLabel: Trace in Jaeger

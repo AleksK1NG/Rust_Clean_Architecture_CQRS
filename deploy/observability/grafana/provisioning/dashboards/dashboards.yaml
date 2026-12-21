@@ -1,0 +1,13 @@
+# Dashboards from deploy/observability/grafana/dashboards; edits to the UI are not saved to the file.
+# export JSON (Share → Export) and replace the file.
+
+apiVersion: 1
+
+providers:
+  - name: orders
+    folder: Orders
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

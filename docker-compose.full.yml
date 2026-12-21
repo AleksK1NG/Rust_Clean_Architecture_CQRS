@@ -1,0 +1,55 @@
+name: rust_clean_orders
+
+include:
+  - docker-compose.yml
+
+x-app-env: &app-env
+  APP__SERVICE__ENVIRONMENT: compose
+  APP__DB__CONNECTION__HOST: pgbouncer
+  APP__DB__CONNECTION__PORT: "5432"
+  APP__DB__MIGRATIONS__HOST: pgbouncer
+  APP__DB__MIGRATIONS__PORT: "5432"
+  APP__OTEL__ENDPOINT: http://otel-collector:4317
+  APP__KAFKA__BROKERS: kafka:9092
+  APP__HTTP__ADDR: 0.0.0.0:8080
+  APP__ORDERS__CATALOG__ENDPOINT: http://catalog-mock:8080
+  APP__ORDERS__BILLING__ENDPOINT: http://billing-mock:8080
+  APP__OTEL__ENABLED: ${ORDERS_OTEL_ENABLED:-false}
+  APP__ELASTICSEARCH__ENABLED: ${ORDERS_SEARCH_ENABLED:-false}
+  APP__ELASTICSEARCH__URLS: http://elasticsearch:9200
+  APP__LOGGING__NON_BLOCKING: ${APP__LOGGING__NON_BLOCKING:-false}
+
+x-app: &app
+  image: rust-clean-orders:local
+  build: .
+  # Reserve and limit the Orders container to 2 CPUs and 2 GiB.
+  deploy:
+    resources:
+      limits:
+        cpus: "2"
+        memory: 2G
+      reservations:
+        cpus: "2"
+        memory: 2G
+  depends_on:
+    pgbouncer:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+    catalog-mock:
+      condition: service_healthy
+    billing-mock:
+      condition: service_healthy
+    elasticsearch:
+      condition: service_healthy
+      required: false
+    otel-collector:
+      condition: service_started
+      required: false
+
+services:
+  app:
+    <<: *app
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${ORDERS_APP_PORT:-18080}:8080"

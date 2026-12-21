@@ -1,0 +1,65 @@
+# Rust build artifacts
+target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Docker Compose and PostgreSQL runtime state
+/.postgres-state/
+/docker-compose.override.yml
+/docker-compose.override.yaml
+/compose.override.yml
+/compose.override.yaml
+
+# Generated certificates and private keys
+/deploy/certs/out/
+*.key
+*.p12
+*.pfx
+
+# Local environment and configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+/config/config.local.yaml
+/config/config.local.yml
+
+# Local databases and logs
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+/logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# IDE and editors
+.idea/
+.vscode/
+.fleet/
+*.iml
+*.swp
+*.swo
+*~
+
+# Operating system
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# AI assistants and local instructions
+.agents/
+.claude/
+.codex/
+.cursor/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.github/copilot-instructions.md

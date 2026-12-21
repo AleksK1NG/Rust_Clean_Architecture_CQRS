@@ -1,0 +1,72 @@
+# Loki stores its index and chunks on a persistent volume.
+{{- $c := .Values.observability.loki }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki
+  labels:
+    app.kubernetes.io/name: loki
+    {{- include "orders.labels" . | nindent 4 }}
+data:
+  loki.yaml: |-
+    {{- .Files.Get "files/loki.yaml" | nindent 4 }}
+---
+{{ include "orders.pvc" (dict "root" . "name" "loki" "size" $c.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loki
+  labels:
+    app.kubernetes.io/name: loki
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loki
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: loki
+        {{- include "orders.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ .Files.Get "files/loki.yaml" | sha256sum }}
+    spec:
+      initContainers:
+        {{- include "orders.chownInit" (dict "root" . "uid" 10001 "path" "/loki") | nindent 8 }}
+      containers:
+        - name: loki
+          image: {{ $c.image }}
+          args: ["-config.file=/etc/loki/loki.yaml"]
+          ports:
+            - { name: http, containerPort: 3100 }
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/loki
+            - name: data
+              mountPath: /loki
+      volumes:
+        - name: config
+          configMap:
+            name: loki
+        - name: data
+          persistentVolumeClaim:
+            claimName: loki-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki
+  labels:
+    app.kubernetes.io/name: loki
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: loki
+  ports:
+    - { name: http, port: 3100, targetPort: http }

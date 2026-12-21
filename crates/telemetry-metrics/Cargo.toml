@@ -1,0 +1,18 @@
+# Prometheus: Registry, process metrics and tokio runtime, build info, coding for /metrics.
+[package]
+name = "telemetry-metrics"
+description = "Prometheus helpers: metric registration, process and tokio runtime metrics, build info, text encoding"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt"] }
+prometheus = { version = "0.14", default-features = false, features = ["process"] }
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
+
+[lints]
+workspace = true

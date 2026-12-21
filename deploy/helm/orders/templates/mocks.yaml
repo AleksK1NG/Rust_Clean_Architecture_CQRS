@@ -1,0 +1,69 @@
+{{- $root := . }}
+{{- range $mode := list "catalog" "billing" }}
+{{- $name := printf "%s-mock" $mode }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+    spec:
+      {{- if eq $mode "billing" }}
+      initContainers:
+        {{- include "orders.chownInit" (dict "root" $root "uid" 65532 "path" "/data") | nindent 8 }}
+      {{- end }}
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: {{ $root.Values.mocks.image | quote }}
+          imagePullPolicy: Never
+          args: [{{ $mode | quote }}]
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          {{- if eq $mode "billing" }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+          {{- end }}
+      {{- if eq $mode "billing" }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $name }}-data
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+{{- end }}
+---
+{{ include "orders.pvc" (dict "root" . "name" "billing-mock" "size" .Values.mocks.billingStorage) }}

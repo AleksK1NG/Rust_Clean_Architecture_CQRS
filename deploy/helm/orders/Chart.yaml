@@ -1,0 +1,8 @@
+apiVersion: v2
+name: orders
+description: >-
+  Orders on minikube, with a single Orders Deployment, Kafka, catalog and billing stubs,
+  optional search, and observability. One CloudNativePG cluster provides PostgreSQL.
+type: application
+version: 0.2.0
+appVersion: "0.1.0"

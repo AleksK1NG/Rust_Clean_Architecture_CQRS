@@ -1,0 +1,20 @@
+[package]
+name = "pg-pool-macros"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+description = "Transaction attributes and PostgreSQL row conversion for pg-pool"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro-crate = "3.5"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }
+
+[lints]
+workspace = true

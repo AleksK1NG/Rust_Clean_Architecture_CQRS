@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="340" viewBox="0 0 480 340">
+<defs>
+<linearGradient id="metal" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8f9bae"/></linearGradient>
+<linearGradient id="screen" x2=".8" y2="1"><stop stop-color="#132141"/><stop offset=".45" stop-color="#397ce7"/><stop offset=".56" stop-color="#99f1fe"/><stop offset=".61" stop-color="#4049b4"/><stop offset="1" stop-color="#121c3b"/></linearGradient>
+</defs>
+<rect width="480" height="340" fill="#e4ebf3"/>
+<ellipse cx="240" cy="298" rx="146" ry="10" opacity=".08"/>
+<g transform="translate(0 0)"><rect x="173" y="31" width="134" height="268" rx="26" fill="#151b28"/><rect x="178" y="36" width="124" height="258" rx="23" fill="url(#screen)"/><rect x="218" y="42" width="44" height="12" rx="6" fill="#151b28"/></g>
+</svg>

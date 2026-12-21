@@ -1,0 +1,64 @@
+{{- if .Values.search.enabled }}
+# Elasticsearch: one node without security (single-node: bootstrap checks like vm.max_map_count do not apply)
+# orders index in PVC. Inside the cluster - http://elasticsearch:9200.
+{{- $c := .Values.elasticsearch }}
+{{ include "orders.pvc" (dict "root" . "name" "elasticsearch" "size" $c.storage) }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: elasticsearch
+  labels:
+    app.kubernetes.io/name: elasticsearch
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  serviceName: elasticsearch
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: elasticsearch
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: elasticsearch
+        {{- include "orders.labels" . | nindent 8 }}
+    spec:
+      initContainers:
+        {{- include "orders.chownInit" (dict "root" . "uid" 1000 "path" "/usr/share/elasticsearch/data") | nindent 8 }}
+      containers:
+        - name: elasticsearch
+          image: {{ $c.image }}
+          env:
+            - { name: discovery.type, value: single-node }
+            - { name: xpack.security.enabled, value: "false" }
+            - { name: ES_JAVA_OPTS, value: {{ $c.javaOpts | quote }} }
+          ports:
+            - { name: http, containerPort: 9200 }
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s' > /dev/null"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/elasticsearch/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: elasticsearch-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: elasticsearch
+  labels:
+    app.kubernetes.io/name: elasticsearch
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: elasticsearch
+  ports:
+    - { name: http, port: 9200, targetPort: http }
+{{- end }}

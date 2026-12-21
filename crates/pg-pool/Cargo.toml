@@ -1,0 +1,63 @@
+# PostgreSQL pools for single endpoints and read/write pairs.
+[package]
+name = "pg-pool"
+description = "Postgres clients on deadpool and tokio-postgres: single pool, write/read pools, sqlx migrations"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[features]
+default = []
+macros = ["dep:pg-pool-macros"]
+transaction-context = ["tokio/rt", "tokio/sync"]
+with-uuid = ["tokio-postgres/with-uuid-1"]
+with-json = ["tokio-postgres/with-serde_json-1"]
+with-chrono = ["tokio-postgres/with-chrono-0_4"]
+# The service needs its sqlx version of the same with feature macros for sqlx::migrate!.
+migrations = ["dep:sqlx"]
+# Prometheus-pool state collector.
+metrics = ["dep:prometheus"]
+# TLS to Postgres on rustls (AWS-LC) for pools and migrations.
+tls = ["dep:rustls", "dep:tokio-postgres-rustls", "sqlx?/tls-rustls-aws-lc-rs"]
+
+[dependencies]
+pg-pool-macros = { path = "../pg-pool-macros", version = "0.2.0", optional = true }
+bytes = "1"
+tokio = { version = "1.54", features = ["time", "macros"] }
+deadpool-postgres = "0.15.0"
+tokio-postgres = "0.7.19"
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1.45"
+
+prometheus = { version = "0.14", default-features = false, optional = true }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "migrate"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "logging", "tls12"], optional = true }
+tokio-postgres-rustls = { version = "0.14", default-features = false, features = ["aws-lc-rs"], optional = true }
+
+[dev-dependencies]
+async-trait = "0.1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+tokio = { version = "1.54", features = ["rt"] }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "transaction_macro"
+required-features = ["macros"]
+
+[[example]]
+name = "transaction_context"
+required-features = ["macros", "transaction-context"]
+
+[[example]]
+name = "transaction_without_context"
+required-features = ["transaction-context"]
+
+[[example]]
+name = "query_derive"
+required-features = ["macros"]

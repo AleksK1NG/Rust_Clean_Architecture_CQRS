@@ -1,0 +1,7 @@
+# Crates use this file instead of the root configuration. Other options retain their defaults.
+
+# Rust edition for parsing source code.
+edition = "2024"
+
+# Target line width. Long strings and macros may exceed it.
+max_width = 160

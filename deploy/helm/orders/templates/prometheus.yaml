@@ -1,0 +1,117 @@
+# Prometheus: Targets via Kubernetes API (orders/CNPG, cAdvisor kubelet) data in PVC, UI :9090.
+{{- $c := .Values.observability.prometheus }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    {{- include "orders.labels" . | nindent 4 }}
+---
+# Discover pods and access kubelet metrics through the API server.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Release.Namespace }}-prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    {{- include "orders.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [pods, nodes, nodes/proxy, nodes/metrics]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Namespace }}-prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    {{- include "orders.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Release.Namespace }}-prometheus
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    {{- include "orders.labels" . | nindent 4 }}
+data:
+  prometheus.yml: |-
+    {{- tpl (.Files.Get "files/k8s/prometheus.yml") . | nindent 4 }}
+---
+{{ include "orders.pvc" (dict "root" . "name" "prometheus" "size" $c.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: prometheus
+        {{- include "orders.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ tpl (.Files.Get "files/k8s/prometheus.yml") . | sha256sum }}
+    spec:
+      serviceAccountName: prometheus
+      initContainers:
+        {{- include "orders.chownInit" (dict "root" . "uid" 65534 "path" "/prometheus") | nindent 8 }}
+      containers:
+        - name: prometheus
+          image: {{ $c.image }}
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time={{ $c.retention }}
+          ports:
+            - { name: http, containerPort: 9090 }
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+            - name: data
+              mountPath: /prometheus
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus
+        - name: data
+          persistentVolumeClaim:
+            claimName: prometheus-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  labels:
+    app.kubernetes.io/name: prometheus
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: prometheus
+  ports:
+    - { name: http, port: 9090, targetPort: http }

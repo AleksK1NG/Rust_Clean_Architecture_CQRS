@@ -1,0 +1,21 @@
+# Vendor from github.com/AleksK1NG/tokio-async-context.
+[package]
+name = "tokio-async-context-macros"
+description = "Attribute macros for tokio-async-context: #[async_context] and #[context_scope]"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = { version = "3.0.10", features = ["full", "visit"] }
+quote = "1.0.47"
+proc-macro2 = "1.0.107"
+proc-macro-crate = "3.5"
+
+[lints]
+workspace = true

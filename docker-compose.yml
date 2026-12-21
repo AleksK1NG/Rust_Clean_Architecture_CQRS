@@ -1,0 +1,332 @@
+name: rust_clean_orders
+
+x-postgres-env: &postgres-env
+  POSTGRES_USER: orders
+  POSTGRES_PASSWORD: orders
+  POSTGRES_DB: orders
+  REPLICATION_PASSWORD: replicator
+
+x-postgres: &postgres
+  image: postgres:18
+  entrypoint: ["/usr/local/bin/pg-entrypoint.sh"]
+  command: ["-c", "max_connections=300", "-c", "hba_file=/etc/postgresql/pg_hba.conf", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10", "-c", "hot_standby_feedback=on"]
+  volumes:
+    - &pg-entrypoint ./deploy/postgres/entrypoint.sh:/usr/local/bin/pg-entrypoint.sh:ro
+    - &pg-replication ./deploy/postgres/init-replication.sh:/docker-entrypoint-initdb.d/10-init-replication.sh:ro
+    - &pg-hba ./deploy/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    - &postgres-state ${ORDERS_PG_STATE_DIR:-./.postgres-state/${COMPOSE_PROJECT_NAME}}:/var/lib/orders-postgres:ro
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U orders -d orders"]
+    interval: 2s
+    timeout: 3s
+    retries: 60
+
+x-orders-mock: &orders-mock
+  image: rust-clean-orders-mocks:local
+  build: ./deploy/mocks
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).close()"]
+    interval: 2s
+    timeout: 3s
+    retries: 20
+
+services:
+  catalog-mock:
+    <<: *orders-mock
+    command: [catalog]
+    ports:
+      - "127.0.0.1:18090:8080"
+
+  billing-mock:
+    <<: *orders-mock
+    command: [billing]
+    ports:
+      - "127.0.0.1:18091:8080"
+    volumes:
+      - billing-data:/data
+
+  pg-node-1:
+    <<: *postgres
+    environment:
+      <<: *postgres-env
+      PG_NODE: pg-node-1
+      PEER_NODE: pg-node-2
+      REPLICA_SLOT: replica_node_1
+    ports:
+      - "127.0.0.1:${ORDERS_PG_NODE_1_PORT:-15432}:5432"
+    volumes:
+      - pg-node-1-data:/var/lib/postgresql
+      - *pg-entrypoint
+      - *pg-replication
+      - *pg-hba
+      - *postgres-state
+
+  pg-node-2:
+    <<: *postgres
+    environment:
+      <<: *postgres-env
+      PG_NODE: pg-node-2
+      PEER_NODE: pg-node-1
+      REPLICA_SLOT: replica_node_2
+    ports:
+      - "127.0.0.1:${ORDERS_PG_NODE_2_PORT:-15433}:5432"
+    volumes:
+      - pg-node-2-data:/var/lib/postgresql
+      - *pg-entrypoint
+      - *pg-replication
+      - *pg-hba
+      - *postgres-state
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.0-p0
+    entrypoint: ["/bin/sh", "/etc/pgbouncer/start.sh"]
+    volumes:
+      - ./deploy/pgbouncer/start.sh:/etc/pgbouncer/start.sh:ro
+      - ./deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./deploy/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+      - *postgres-state
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=orders PGCONNECT_TIMEOUT=2 psql -h 127.0.0.1 -p 5432 -U orders -d orders -Atqc 'SELECT NOT pg_is_in_recovery()' | grep -qx t"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    ports:
+      - "127.0.0.1:${ORDERS_PGBOUNCER_PORT:-16432}:5432"
+
+  # Single KRaft broker. Containers use kafka:9092. Host clients use the published port.
+  kafka:
+    image: apache/kafka:4.3.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:${ORDERS_KAFKA_PORT:-19092},CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:${ORDERS_KAFKA_PORT:-19092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    ports:
+      - "127.0.0.1:${ORDERS_KAFKA_PORT:-19092}:${ORDERS_KAFKA_PORT:-19092}"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  # Order search runs on one unsecured Elasticsearch node for local development.
+  elasticsearch:
+    profiles: [search]
+    image: elasticsearch:9.5.5
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    ports:
+      - "127.0.0.1:${ORDERS_ELASTICSEARCH_PORT:-19200}:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  # Keep Kibana and Elasticsearch on the same version.
+  kibana:
+    profiles: [search]
+    image: kibana:9.5.5
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      TELEMETRY_OPTIN: "false"
+    ports:
+      - "127.0.0.1:${ORDERS_KIBANA_PORT:-15601}:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # ---------- Observability (documentation/observability.md) ----------
+  # Traces: service → otel-collector (OTLP, from the host localhost: 14317) → Jaeger and Tempo.
+  otel-collector:
+    profiles: [observability]
+    image: otel/opentelemetry-collector-contrib:0.162.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./deploy/observability/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:14317:4317"
+      - "127.0.0.1:14318:4318"
+    depends_on:
+      jaeger:
+        condition: service_started
+      tempo:
+        condition: service_started
+
+  jaeger:
+    profiles: [observability]
+    image: jaegertracing/jaeger:2.22.0
+    ports:
+      - "127.0.0.1:16687:16686"
+
+  # Give Tempo (UID 10001) access to the new root-owned volume.
+  tempo-init:
+    profiles: [observability]
+    image: busybox:1.37.0
+    user: root
+    entrypoint: ["chown", "10001:10001", "/var/tempo"]
+    volumes:
+      - tempo-data:/var/tempo
+
+  tempo:
+    profiles: [observability]
+    image: grafana/tempo:3.1.0
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./deploy/observability/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "127.0.0.1:13200:3200"
+    depends_on:
+      tempo-init:
+        condition: service_completed_successfully
+
+  # Loki stores trace_id and request_id as structured metadata.
+  loki:
+    profiles: [observability]
+    image: grafana/loki:3.7.8
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./deploy/observability/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:13100:3100"
+
+  alloy:
+    profiles: [observability]
+    image: grafana/alloy:v1.20.1
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./deploy/observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      loki:
+        condition: service_started
+
+  # Metrics: service (all launch options), exporters Postgres / PgBouncer, cAdvisor, the observability stack itself.
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.15.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./deploy/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:19090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Container metrics (CPU, memory, limits, disk, network) are analogous to kubelet/cAdvisor in Kubernetes.
+  cadvisor:
+    profiles: [observability]
+    image: ghcr.io/google/cadvisor:v0.60.6
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=5s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project
+      - --disable_metrics=percpu,sched,tcp,udp,process,hugetlb,referenced_memory,cpu_topology,resctrl,advtcp,memory_numa
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      # Mount the Docker socket and containerd directory explicitly for cAdvisor on Docker Desktop.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd:/run/containerd:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "127.0.0.1:18081:8080"
+
+  # Database exporters: Postgres at :9187, PgBouncer (admin console, stats_users = orders) at :9127.
+  # The exporters report pg_up or pgbouncer_up as zero when a node is unavailable.
+  postgres-exporter-node-1: &postgres-exporter
+    profiles: [observability]
+    image: prometheuscommunity/postgres-exporter:v0.20.1
+    environment:
+      DATA_SOURCE_URI: pg-node-1:5432/orders?sslmode=disable
+      DATA_SOURCE_USER: orders
+      DATA_SOURCE_PASS: orders
+
+  postgres-exporter-node-2:
+    profiles: [observability]
+    <<: *postgres-exporter
+    environment:
+      DATA_SOURCE_URI: pg-node-2:5432/orders?sslmode=disable
+      DATA_SOURCE_USER: orders
+      DATA_SOURCE_PASS: orders
+
+  pgbouncer-exporter:
+    profiles: [observability]
+    image: prometheuscommunity/pgbouncer-exporter:v0.12.1
+    command: ["--pgBouncer.connectionString=postgres://orders:orders@pgbouncer:5432/pgbouncer?sslmode=disable"]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:13.2.3
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/orders-http.json
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:13000:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pg-node-1-data:
+  pg-node-2-data:
+  billing-data:
+  kafka-data:
+  elasticsearch-data:
+  tempo-data:
+  loki-data:
+  prometheus-data:

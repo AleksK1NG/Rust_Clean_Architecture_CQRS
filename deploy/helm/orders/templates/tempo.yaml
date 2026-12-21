@@ -1,0 +1,75 @@
+# Tempo monolithic: blocks in PVC, API :3200, OTLP :4317; config shared with compose.
+{{- $c := .Values.observability.tempo }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo
+  labels:
+    app.kubernetes.io/name: tempo
+    {{- include "orders.labels" . | nindent 4 }}
+data:
+  tempo.yaml: |-
+    {{- .Files.Get "files/tempo.yaml" | nindent 4 }}
+---
+{{ include "orders.pvc" (dict "root" . "name" "tempo" "size" $c.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempo
+  labels:
+    app.kubernetes.io/name: tempo
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # Release the volume before starting the replacement pod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tempo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tempo
+        {{- include "orders.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ .Files.Get "files/tempo.yaml" | sha256sum }}
+    spec:
+      initContainers:
+        {{- include "orders.chownInit" (dict "root" . "uid" 10001 "path" "/var/tempo") | nindent 8 }}
+      containers:
+        - name: tempo
+          image: {{ $c.image }}
+          args: ["-config.file=/etc/tempo/tempo.yaml"]
+          ports:
+            - { name: http, containerPort: 3200 }
+            - { name: otlp-grpc, containerPort: 4317 }
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/tempo
+            - name: data
+              mountPath: /var/tempo
+      volumes:
+        - name: config
+          configMap:
+            name: tempo
+        - name: data
+          persistentVolumeClaim:
+            claimName: tempo-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempo
+  labels:
+    app.kubernetes.io/name: tempo
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: tempo
+  ports:
+    - { name: http, port: 3200, targetPort: http }
+    - { name: otlp-grpc, port: 4317, targetPort: otlp-grpc }

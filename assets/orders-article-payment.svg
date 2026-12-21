@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="876" viewBox="0 0 900 876" role="img" aria-labelledby="title description">
+  <title id="title">When the payment reply gets lost</title>
+  <desc id="description">Orders commits the pending payment and returns 202. The worker claims it, checks and submits operation P. After losing the reply, it reschedules P and later finds that Billing succeeded.</desc>
+  <defs>
+    <marker id="arrow0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#234e77"/></marker>
+    <marker id="arrow1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#08735f"/></marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#a04819"/></marker>
+    <marker id="arrow3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#5b5290"/></marker>
+  </defs>
+  <rect width="900" height="876" rx="16" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#132f46">
+    <text x="32" y="34" font-size="15" fill="#08735f" font-weight="700" text-anchor="start">ORDERS    /    03</text>
+    <text x="32" y="72" font-size="28" fill="#234e77" font-weight="700" text-anchor="start">When the payment reply gets lost</text>
+    <text x="32" y="104" font-size="18" fill="#234e77" font-weight="400" text-anchor="start">P identifies the same payment on both passes. Billing processes the first submission.</text>
+    <rect x="24" y="130" width="176" height="50" rx="10" stroke="#234e77" stroke-width="1.5" fill="#eef5fc"/>
+    <text x="112" y="162" font-size="19" fill="#234e77" font-weight="700" text-anchor="middle">Orders API</text>
+    <path d="M112 181 V826" stroke="#b3c5d5" stroke-dasharray="5 5" stroke-width="1.5"/>
+    <rect x="255" y="130" width="176" height="50" rx="10" stroke="#5b5290" stroke-width="1.5" fill="#f2effc"/>
+    <text x="343" y="162" font-size="19" fill="#5b5290" font-weight="700" text-anchor="middle">PostgreSQL</text>
+    <path d="M343 181 V826" stroke="#b3c5d5" stroke-dasharray="5 5" stroke-width="1.5"/>
+    <rect x="484" y="130" width="176" height="50" rx="10" stroke="#08735f" stroke-width="1.5" fill="#e4f6ef"/>
+    <text x="572" y="162" font-size="19" fill="#08735f" font-weight="700" text-anchor="middle">Worker</text>
+    <path d="M572 181 V826" stroke="#b3c5d5" stroke-dasharray="5 5" stroke-width="1.5"/>
+    <rect x="702" y="130" width="176" height="50" rx="10" stroke="#a04819" stroke-width="1.5" fill="#fff2e4"/>
+    <text x="790" y="162" font-size="19" fill="#a04819" font-weight="700" text-anchor="middle">Billing</text>
+    <path d="M790 181 V826" stroke="#b3c5d5" stroke-dasharray="5 5" stroke-width="1.5"/>
+    <path d="M112 232 H343" stroke="#234e77" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow0)"/>
+    <text x="227.5" y="222" font-size="16" fill="#234e77" font-weight="700" text-anchor="middle">Commit order + P + event</text>
+    <path d="M343 283 H112" stroke="#5b5290" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" stroke-dasharray="7 5"/>
+    <text x="227.5" y="273" font-size="16" fill="#5b5290" font-weight="700" text-anchor="middle">Committed</text>
+    <text x="112" y="319" font-size="17" fill="#234e77" font-weight="700" text-anchor="middle">202 to client</text>
+    <path d="M572 358 H343" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="457.5" y="348" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">Claim P and commit</text>
+    <path d="M572 412 H790" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="681" y="402" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">GET operation P</text>
+    <path d="M790 461 H572" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" stroke-dasharray="7 5"/>
+    <text x="681" y="451" font-size="16" fill="#a04819" font-weight="700" text-anchor="middle">Missing</text>
+    <path d="M572 514 H790" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="681" y="504" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">PUT operation P</text>
+    <path d="M790 566 H608" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" stroke-dasharray="7 5"/>
+    <text x="699" y="556" font-size="16" fill="#a04819" font-weight="700" text-anchor="middle">Reply lost</text>
+    <text x="593" y="573" font-size="26" fill="#a04819" font-weight="700" text-anchor="middle">×</text>
+    <path d="M572 615 H343" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="457.5" y="605" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">Reschedule P</text>
+    <rect x="34" y="641" width="832" height="44" rx="8" fill="#e4f6ef"/>
+    <text x="450" y="669" font-size="17" fill="#08735f" font-weight="700" text-anchor="middle">Next pass • claim P again and release the database connection</text>
+    <path d="M572 730 H790" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="681" y="720" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">GET operation P</text>
+    <path d="M790 780 H572" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" stroke-dasharray="7 5"/>
+    <text x="681" y="770" font-size="16" fill="#a04819" font-weight="700" text-anchor="middle">Succeeded</text>
+    <path d="M572 825 H343" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="457.5" y="815" font-size="16" fill="#08735f" font-weight="700" text-anchor="middle">Commit paid + P + event</text>
+    <text x="450" y="860" font-size="17" fill="#08735f" font-weight="700" text-anchor="middle">The second pass needs no further PUT.</text>
+  </g>
+</svg>

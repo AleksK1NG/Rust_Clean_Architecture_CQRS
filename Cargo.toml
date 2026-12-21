@@ -1,0 +1,112 @@
+[workspace]
+members = [".", "crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+
+# Shared checks for packages that opt in with workspace = true under [lints].
+# make lint promotes these warnings to errors with -D warnings.
+[workspace.lints.clippy]
+# Give the default Clippy group lower priority so individual lints can override it.
+all = { level = "warn", priority = -1 }
+
+# Catch leftover dbg! calls.
+dbg_macro = "warn"
+
+# Catch unfinished code paths before release.
+todo = "warn"
+unimplemented = "warn"
+
+# Warn when print! or println! bypasses service logging.
+print_stdout = "warn"
+
+# Warn when eprint! or eprintln! bypasses service logging.
+print_stderr = "warn"
+
+# Require a reason for #[allow(...)] and #[expect(...)].
+allow_attributes_without_reason = "warn"
+
+[package]
+name = "orders_service"
+version.workspace = true
+authors = ["Alexander Bryksin <alexander.bryksin57@gmail.com>"]
+repository = "https://github.com/AleksK1NG/Rust_Clean_Architecture_CQRS"
+license = "MIT"
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+# Use the workspace checks for orders_service.
+workspace = true
+
+[dependencies]
+# runtime / lifecycle
+tokio = { version = "1.54", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+
+# HTTP
+axum = { version = "0.8.9", features = ["json", "macros"] }
+tower = "0.5.3"
+tower-http = { version = "0.7.1", features = ["timeout", "catch-panic"] }
+
+# Postgres
+tokio-postgres = { version = "0.7.19", features = ["with-uuid-1", "with-chrono-0_4", "with-serde_json-1"] }
+deadpool-postgres = "0.15.0"
+pg-pool = { path = "crates/pg-pool", features = ["migrations", "metrics", "tls", "transaction-context", "macros"] }
+# Only for sqlx::migrate!: triggers pg-pool migrations.
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "migrate", "macros"] }
+
+# serialization / types
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v7", "serde"] }
+
+# errors
+thiserror = "2"
+anyhow = "1"
+
+# config
+config = { version = "0.15", default-features = false, features = ["yaml"] }
+
+# observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+opentelemetry = "0.33"
+tracing-opentelemetry = "0.34"
+service-telemetry = { path = "crates/service-telemetry", features = ["axum", "metrics"] }
+prometheus = { version = "0.14", default-features = false }
+
+# swagger
+utoipa = { version = "6", features = ["axum_extras", "uuid", "chrono"] }
+utoipa-swagger-ui = { version = "10", features = ["axum", "vendored"] }
+
+# misc
+async-trait = "0.1"
+tokio-async-context = { path = "crates/tokio-async-context", features = ["request-metadata"] }
+
+# Kafka
+rdkafka = { version = "0.40", features = ["tokio", "libz-static"] }
+
+# Elasticsearch
+elasticsearch = { version = "9.1.0-alpha.1", default-features = false, features = ["rustls-tls"] }
+rand = "0.10.5"
+
+[dev-dependencies]
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+testcontainers-modules = { version = "0.16.0", features = ["kafka", "http_wait"] }
+tokio = { version = "1.54", features = ["test-util"] }
+tower = { version = "0.5", features = ["util"] }
+
+[features]
+container-tests = []
+
+[[test]]
+name = "container"
+path = "tests/container/main.rs"
+required-features = ["container-tests"]

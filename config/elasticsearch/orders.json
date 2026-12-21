@@ -1,0 +1,148 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "customer_id": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "version": {
+        "type": "long"
+      },
+      "currency": {
+        "type": "keyword"
+      },
+      "total": {
+        "type": "long"
+      },
+      "created_at": {
+        "type": "date"
+      },
+      "updated_at": {
+        "type": "date"
+      },
+      "order_number": {
+        "type": "keyword"
+      },
+      "sales_channel": {
+        "type": "keyword"
+      },
+      "fulfillment_method": {
+        "type": "keyword"
+      },
+      "tax_rate_bps": {
+        "type": "long"
+      },
+      "shipping": {
+        "type": "long"
+      },
+      "items_count": {
+        "type": "long"
+      },
+      "total_quantity": {
+        "type": "long"
+      },
+      "subtotal": {
+        "type": "long"
+      },
+      "discount": {
+        "type": "long"
+      },
+      "tax": {
+        "type": "long"
+      },
+      "confirmed_at": {
+        "type": "date"
+      },
+      "paid_at": {
+        "type": "date"
+      },
+      "cancelled_at": {
+        "type": "date"
+      },
+      "refunded_at": {
+        "type": "date"
+      },
+      "completed_at": {
+        "type": "date"
+      },
+      "items": {
+        "type": "nested",
+        "properties": {
+          "product_id": {
+            "type": "keyword"
+          },
+          "id": {
+            "type": "keyword"
+          },
+          "sku": {
+            "type": "keyword"
+          },
+          "title": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "description": {
+            "type": "text"
+          },
+          "brand": {
+            "type": "keyword"
+          },
+          "model": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "category": {
+            "type": "keyword"
+          },
+          "image_urls": {
+            "type": "keyword",
+            "index": false,
+            "doc_values": false
+          },
+          "attributes": {
+            "type": "flattened"
+          },
+          "list_price": {
+            "type": "long"
+          },
+          "unit_price": {
+            "type": "long"
+          },
+          "quantity": {
+            "type": "long"
+          },
+          "subtotal": {
+            "type": "long"
+          },
+          "discount": {
+            "type": "long"
+          },
+          "tax": {
+            "type": "long"
+          },
+          "total": {
+            "type": "long"
+          }
+        }
+      }
+    }
+  }
+}

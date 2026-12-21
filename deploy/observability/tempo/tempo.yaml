@@ -1,0 +1,25 @@
+# Tempo 3 in monolithic mode (-target=all): without Kafka, blocks on the local disk (/var/tempo, volume tempo-data).
+# Retention – default 336h; the compact in Tempo 3 makes a backend-scheduler/worker within the same process.
+
+stream_over_http_enabled: true
+
+server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+
+usage_report:
+  reporting_enabled: false

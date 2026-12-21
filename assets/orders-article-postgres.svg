@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="892" viewBox="0 0 1160 892" role="img"><title>Orders schema after migrations 0001–0003</title><desc>Solid line is a foreign key. Dashed line matches the order UUID in an event. Question marks denote nullable columns.</desc>
+<rect x="0" y="0" width="1160" height="892" rx="14" fill="#f4f7fb"/>
+<rect x="0" y="0" width="1160" height="92" rx="12" fill="#102940"/>
+<rect x="0" y="72" width="1160" height="20" rx="0" fill="#102940"/>
+<text x="29" y="30" fill="#8de1d6" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">ORDERS   /   DATA MODEL    /    POSTGRESQL</text>
+<text x="28" y="69" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="start">Orders schema after migrations 0001–0003</text>
+<rect x="26" y="116" width="473" height="335" rx="8" fill="#ffffff"/>
+<rect x="26" y="116" width="473" height="46" rx="8" fill="#00796c"/>
+<rect x="26" y="146" width="473" height="16" rx="0" fill="#00796c"/>
+<text x="43" y="146" fill="#ffffff" font-family="Menlo,Consolas,monospace" font-size="22" font-weight="700" text-anchor="start">orders</text>
+<text x="42" y="189" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">id</text>
+<text x="274" y="189" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<text x="479" y="189" fill="#00796c" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end">PK</text>
+<rect x="31" y="198" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="219" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">customer_id</text>
+<text x="274" y="219" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<text x="42" y="249" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">status</text>
+<text x="274" y="249" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<rect x="31" y="258" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="279" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">version</text>
+<text x="274" y="279" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">bigint</text>
+<text x="42" y="309" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">items</text>
+<text x="274" y="309" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">jsonb</text>
+<rect x="31" y="318" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="339" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">total</text>
+<text x="274" y="339" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">bigint</text>
+<text x="42" y="369" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">currency</text>
+<text x="274" y="369" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<rect x="31" y="378" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="399" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">created_at</text>
+<text x="274" y="399" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">timestamptz</text>
+<text x="42" y="429" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">updated_at</text>
+<text x="274" y="429" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">timestamptz</text>
+<rect x="661" y="116" width="473" height="395" rx="8" fill="#ffffff"/>
+<rect x="661" y="116" width="473" height="46" rx="8" fill="#2258ae"/>
+<rect x="661" y="146" width="473" height="16" rx="0" fill="#2258ae"/>
+<text x="678" y="146" fill="#ffffff" font-family="Menlo,Consolas,monospace" font-size="22" font-weight="700" text-anchor="start">billing_operations</text>
+<text x="677" y="189" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">id</text>
+<text x="909" y="189" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<text x="1114" y="189" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end">PK</text>
+<rect x="666" y="198" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="677" y="219" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">order_id</text>
+<text x="909" y="219" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<text x="1114" y="219" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end">FK</text>
+<text x="677" y="249" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">kind</text>
+<text x="909" y="249" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<rect x="666" y="258" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="677" y="279" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">status</text>
+<text x="909" y="279" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<text x="677" y="309" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">payment_id</text>
+<text x="909" y="309" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid?</text>
+<text x="1114" y="309" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end">FK</text>
+<rect x="666" y="318" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="677" y="339" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">amount</text>
+<text x="909" y="339" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">bigint</text>
+<text x="677" y="369" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">currency</text>
+<text x="909" y="369" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<rect x="666" y="378" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="677" y="399" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">next_check_at</text>
+<text x="909" y="399" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">timestamptz</text>
+<text x="677" y="429" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">locked_until</text>
+<text x="909" y="429" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">timestamptz?</text>
+<rect x="666" y="438" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="677" y="459" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">lock_id</text>
+<text x="909" y="459" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid?</text>
+<text x="677" y="489" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">order_version</text>
+<text x="909" y="489" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">bigint?</text>
+<rect x="26" y="476" width="473" height="305" rx="8" fill="#ffffff"/>
+<rect x="26" y="476" width="473" height="46" rx="8" fill="#6544a5"/>
+<rect x="26" y="506" width="473" height="16" rx="0" fill="#6544a5"/>
+<text x="43" y="506" fill="#ffffff" font-family="Menlo,Consolas,monospace" font-size="22" font-weight="700" text-anchor="start">outbox_events</text>
+<text x="42" y="549" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">id</text>
+<text x="274" y="549" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<text x="479" y="549" fill="#6544a5" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end">PK</text>
+<rect x="31" y="558" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="579" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">aggregate_type</text>
+<text x="274" y="579" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<text x="42" y="609" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">aggregate_id</text>
+<text x="274" y="609" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<rect x="31" y="618" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="639" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">event_type</text>
+<text x="274" y="639" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">text</text>
+<text x="42" y="669" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">payload</text>
+<text x="274" y="669" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">jsonb</text>
+<rect x="31" y="678" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="699" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">trace_context</text>
+<text x="274" y="699" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">jsonb</text>
+<text x="42" y="729" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">created_at</text>
+<text x="274" y="729" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">timestamptz</text>
+<rect x="31" y="738" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="42" y="759" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">processed_at</text>
+<text x="274" y="759" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">timestamptz?</text>
+<rect x="661" y="635" width="473" height="146" rx="8" fill="#ffffff"/>
+<rect x="661" y="635" width="473" height="46" rx="8" fill="#455c72"/>
+<rect x="661" y="665" width="473" height="16" rx="0" fill="#455c72"/>
+<text x="678" y="665" fill="#ffffff" font-family="Menlo,Consolas,monospace" font-size="22" font-weight="700" text-anchor="start">order_delivery_details</text>
+<text x="677" y="708" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">order_id</text>
+<text x="909" y="708" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">uuid</text>
+<text x="1114" y="708" fill="#455c72" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end">PK, FK</text>
+<rect x="666" y="717" width="463" height="29" rx="3" fill="#f4f7fb"/>
+<text x="677" y="738" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">details</text>
+<text x="909" y="738" fill="#455c72" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="400" text-anchor="start">jsonb</text>
+<path d="M661 703 H565 V184 H499" stroke="#455c72" fill="none" stroke-width="3"/><path d="M499 184 l13 -7 v14Z" fill="#455c72"/>
+<path d="M661 214 H586 V184 H499" stroke="#2258ae" fill="none" stroke-width="3"/><path d="M499 184 l13 -7 v14Z" fill="#2258ae"/>
+<text x="580" y="159" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">many to one</text>
+<path d="M499 604 H540 V184 H499" stroke="#6544a5" stroke-dasharray="7 5" fill="none" stroke-width="3"/><path d="M499 184 l13 -7 v14Z" fill="#6544a5"/>
+<text x="577" y="594" fill="#6544a5" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">order ID</text>
+<text x="664" y="545" fill="#2258ae" font-family="Arial,sans-serif" font-size="18" font-weight="600" text-anchor="start">payment_id → billing_operations.id</text>
+<text x="664" y="573" fill="#455c72" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">A refund references its original payment.</text>
+<text x="26" y="832" fill="#102940" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="start">PK   Primary key       FK   Foreign key       ?   Nullable       Dashed line   Logical reference only</text>
+<text x="26" y="866" fill="#455c72" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start">orders also stores checkout and milestones as jsonb. Recipient and address stay in order_delivery_details.</text>
+</svg>

@@ -1,0 +1,78 @@
+// Only collect running containers in this Compose project. Host processes log to the terminal.
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "10s"
+
+  filter {
+    name   = "status"
+    values = ["running"]
+  }
+
+  filter {
+    name   = "label"
+    values = [string.format("com.docker.compose.project=%s", sys.env("COMPOSE_PROJECT_NAME"))]
+  }
+}
+
+discovery.relabel "project_containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.project_containers.output
+  forward_to = [loki.process.orders_service.receiver]
+}
+
+// Keep level as a label and high-cardinality request and trace IDs as structured metadata.
+loki.process "orders_service" {
+  stage.match {
+    selector = "{service=~\"app.*\"}"
+
+    stage.json {
+      expressions = {
+        timestamp  = "timestamp",
+        level      = "level",
+        trace_id   = "spans[?trace_id] | [0].trace_id",
+        request_id = "spans[?request_id] | [0].request_id",
+      }
+    }
+
+    stage.timestamp {
+      source = "timestamp"
+      format = "RFC3339Nano"
+    }
+
+    stage.labels {
+      values = {
+        level = "level",
+      }
+    }
+
+    stage.structured_metadata {
+      values = {
+        trace_id   = "trace_id",
+        request_id = "request_id",
+      }
+    }
+  }
+
+  forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

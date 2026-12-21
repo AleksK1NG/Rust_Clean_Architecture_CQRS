@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="800" viewBox="0 0 900 800" role="img" aria-labelledby="title description">
+  <title id="title">The life of an order</title>
+  <desc id="description">Created and confirmed orders can be cancelled directly. Payment and refund declines return to confirmed and paid respectively. Paid orders can be completed or refunded.</desc>
+  <defs>
+    <marker id="arrow0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#234e77"/></marker>
+    <marker id="arrow1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#08735f"/></marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#a04819"/></marker>
+    <marker id="arrow3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#5b5290"/></marker>
+  </defs>
+  <rect width="900" height="800" rx="16" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#132f46">
+    <text x="32" y="34" font-size="15" fill="#08735f" font-weight="700" text-anchor="start">ORDERS    /    02</text>
+    <text x="32" y="72" font-size="28" fill="#234e77" font-weight="700" text-anchor="start">The life of an order</text>
+    <text x="32" y="104" font-size="18" fill="#234e77" font-weight="400" text-anchor="start">A timeout leaves the operation pending. Only a final billing result advances it.</text>
+    <rect x="286" y="137" width="228" height="50" rx="10" stroke="#234e77" stroke-width="1.5" fill="#eef5fc"/>
+    <text x="400" y="169" font-size="19" fill="#234e77" font-weight="700" text-anchor="middle">created</text>
+    <rect x="286" y="248" width="228" height="50" rx="10" stroke="#234e77" stroke-width="1.5" fill="#eef5fc"/>
+    <text x="400" y="280" font-size="19" fill="#234e77" font-weight="700" text-anchor="middle">confirmed</text>
+    <rect x="286" y="359" width="228" height="50" rx="10" stroke="#a04819" stroke-width="1.5" fill="#fff2e4"/>
+    <text x="400" y="391" font-size="19" fill="#a04819" font-weight="700" text-anchor="middle">payment_pending</text>
+    <rect x="286" y="470" width="228" height="50" rx="10" stroke="#08735f" stroke-width="1.5" fill="#e4f6ef"/>
+    <text x="400" y="502" font-size="19" fill="#08735f" font-weight="700" text-anchor="middle">paid</text>
+    <rect x="286" y="581" width="228" height="50" rx="10" stroke="#a04819" stroke-width="1.5" fill="#fff2e4"/>
+    <text x="400" y="613" font-size="19" fill="#a04819" font-weight="700" text-anchor="middle">refund_pending</text>
+    <rect x="286" y="692" width="228" height="50" rx="10" stroke="#5b5290" stroke-width="1.5" fill="#f2effc"/>
+    <text x="400" y="724" font-size="19" fill="#5b5290" font-weight="700" text-anchor="middle">cancelled</text>
+    <path d="M400 188 v57" stroke="#234e77" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow0)"/>
+    <text x="417" y="223" font-size="17" fill="#234e77" font-weight="400" text-anchor="start">confirm</text>
+    <path d="M400 299 v57" stroke="#234e77" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow0)"/>
+    <text x="417" y="334" font-size="17" fill="#234e77" font-weight="400" text-anchor="start">pay</text>
+    <path d="M400 410 v57" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="417" y="445" font-size="17" fill="#08735f" font-weight="400" text-anchor="start">succeeded</text>
+    <path d="M400 521 v57" stroke="#234e77" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow0)"/>
+    <text x="417" y="556" font-size="17" fill="#234e77" font-weight="400" text-anchor="start">cancel</text>
+    <path d="M400 632 v57" stroke="#08735f" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)"/>
+    <text x="417" y="667" font-size="17" fill="#08735f" font-weight="400" text-anchor="start">succeeded</text>
+    <rect x="638" y="470" width="204" height="50" rx="10" stroke="#5b5290" stroke-width="1.5" fill="#f2effc"/>
+    <text x="740" y="502" font-size="19" fill="#5b5290" font-weight="700" text-anchor="middle">completed</text>
+    <path d="M515 495 H635" stroke="#5b5290" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)"/>
+    <text x="575" y="482" font-size="17" fill="#5b5290" font-weight="400" text-anchor="middle">complete</text>
+    <path d="M285 162 H96 V717 H283" stroke="#5b5290" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)"/>
+    <path d="M285 273 H99" stroke="#5b5290" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)"/>
+    <text x="191" y="149" font-size="17" fill="#5b5290" font-weight="400" text-anchor="middle">cancel</text>
+    <text x="191" y="261" font-size="17" fill="#5b5290" font-weight="400" text-anchor="middle">cancel</text>
+    <path d="M515 384 H712 V273 H517" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)"/>
+    <text x="733" y="334" font-size="17" fill="#a04819" font-weight="400" text-anchor="start">declined</text>
+    <path d="M285 606 H175 V495 H283" stroke="#a04819" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)"/>
+    <text x="230" y="563" font-size="17" fill="#a04819" font-weight="400" text-anchor="middle">declined</text>
+    <text x="450" y="779" font-size="17" fill="#5b5290" font-weight="700" text-anchor="middle">Completed and cancelled are final states.</text>
+  </g>
+</svg>

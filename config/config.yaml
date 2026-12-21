@@ -1,0 +1,126 @@
+# Orders service configuration.
+# Override settings with the APP prefix and double underscores between path segments.
+#   APP__DB__CONNECTION__HOST=pgbouncer  →  db.connection.host
+#   APP__LOGGING__FORMAT=text            →  logging.format
+
+service:
+  environment: local
+  graceful_shutdown_timeout_ms: 30000
+  # Time spent returning 503 from /ready before shutdown, so Kubernetes can remove the pod from its endpoints.
+  # Locally 0; in Kubernetes 5000 via APP__SERVICE__SHUTDOWN_DRAIN_DELAY_MS (deploy/helm/orders/values.yaml).
+  shutdown_drain_delay_ms: 0
+
+http:
+  addr: 127.0.0.1:8080
+  request_timeout_ms: 10000
+  # Paths excluded from request logging, including probes and metrics scrapes.
+  log_ignore_paths: [/live, /ready, /metrics]
+
+db:
+  connection:
+    host: localhost
+    port: 16432
+    user: orders
+    password: orders
+    dbname: orders
+    max_connections: 200
+    acquire_timeout_ms: 2000
+    connect_timeout_ms: 2000
+    statement_timeout_ms: 5000
+  # The Compose alias keeps the same PostgreSQL session throughout migrations.
+  migrations:
+    host: localhost
+    port: 16432
+    user: orders
+    password: orders
+    dbname: orders_migrations
+    max_connections: 1
+    acquire_timeout_ms: 2000
+    connect_timeout_ms: 2000
+    statement_timeout_ms: 0
+  readiness_timeout_ms: 1000
+
+logging:
+  # json – structured logs; text – ordinary one-line logs.
+  format: json
+  level: "info,tokio_postgres=warn,sqlx::postgres::notice=warn,opentelemetry=warn,opentelemetry_sdk=warn"
+  # Non-blocking logging buffers writes to stdout and may drop lines when the queue fills.
+  # The default writes synchronously.
+  non_blocking: false
+  # Include the thread name and ID, source file and line number in log entries.
+  thread_fields: true
+  source_location: true
+
+otel:
+  enabled: true
+  # OTLP gRPC (Jaeger accepts OTLP directly)
+  endpoint: http://localhost:14317
+  # Fraction of root traces to sample. Child spans follow the parent sampling decision.
+  # To sample all local root traces, set APP__OTEL__SAMPLE_RATIO=1.0.
+  sample_ratio: 0.1
+
+outbox:
+  # Poll again immediately after a full batch. Otherwise wait for the next tick.
+  poll_interval_ms: 500
+  # How many events to pick up and publish at a time (FOR UPDATE SKIP LOCKED)
+  batch_size: 100
+  # The relay holds the row locks while waiting for Kafka delivery reports.
+  publish_timeout_ms: 5000
+  # Cleanup interval, retention period and maximum deletions per transaction.
+  cleanup_interval_ms: 600000
+  retention_hours: 168
+  cleanup_batch_size: 1000
+
+kafka:
+  # Comma-separated broker addresses. In Compose, use APP__KAFKA__BROKERS=kafka:9092.
+  brokers: 127.0.0.1:19092
+  client_id: orders-service
+  topic: orders.events.v1
+  # Topics (topic, retry_topic, dlq_topic) are created at the start, if they do not already exist.
+  # The replication factor is specified via APP__KAFKA__TOPIC_REPLICATION_FACTOR (no more than the number of brokers).
+  topic_partitions: 3
+  topic_replication_factor: 1
+  # Include producer retries in the per-message delivery timeout.
+  # Keep it below outbox.publish_timeout_ms so the relay can receive delivery errors.
+  message_timeout_ms: 4000
+  # How long to wait for the delivery of the remaining messages when the service stops?
+  flush_timeout_ms: 5000
+  # The main consumer indexes order snapshots in Elasticsearch.
+  consumer_group_id: orders-service-search-indexer
+  # Start with the earliest retained record when the group has no committed offset.
+  auto_offset_reset: earliest
+  # The main consumer forwards indexing failures here before committing the source offset.
+  retry_topic: orders.events.v1.retry
+  # A separate consumer group retries indexing after the configured delay.
+  # Each failed attempt increments the retry_count header.
+  retry_consumer_group_id: orders-service-search-indexer-retry
+  # Malformed events and events that exhaust their retries go to the dead-letter topic.
+  dlq_topic: orders.events.v1.dlq
+  # The retry delay doubles up to the configured cap. Jitter spreads retries over time.
+  retry_backoff_initial_ms: 500
+  retry_backoff_max_ms: 30000
+  # Maximum number of indexing attempts by the retry consumer.
+  retry_max_attempts: 5
+
+elasticsearch:
+  enabled: true
+  orders_index: orders-v1
+  urls: [http://127.0.0.1:19200]
+  request_timeout_ms: 2000
+
+
+orders:
+  catalog:
+    endpoint: http://127.0.0.1:18090
+    timeout_ms: 1000
+  billing:
+    endpoint: http://127.0.0.1:18091
+    timeout_ms: 1000
+  tax_rate_bps: 800
+  courier_shipping: 1500
+  max_items: 50
+  max_quantity: 100
+  max_list_limit: 100
+  billing_poll_ms: 200
+  billing_retry_ms: 1500
+  billing_lock_ms: 10000

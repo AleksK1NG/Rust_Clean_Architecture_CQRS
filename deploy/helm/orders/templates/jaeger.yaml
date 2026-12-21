@@ -1,0 +1,42 @@
+# Jaeger all-in-one (in-memory), UI :16686, OTLP :4317 - as in compose.
+{{- $c := .Values.observability.jaeger }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jaeger
+  labels:
+    app.kubernetes.io/name: jaeger
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: jaeger
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: jaeger
+        {{- include "orders.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: jaeger
+          image: {{ $c.image }}
+          ports:
+            - { name: ui, containerPort: 16686 }
+            - { name: otlp-grpc, containerPort: 4317 }
+          resources:
+            {{- toYaml $c.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jaeger
+  labels:
+    app.kubernetes.io/name: jaeger
+    {{- include "orders.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: jaeger
+  ports:
+    - { name: ui, port: 16686, targetPort: ui }
+    - { name: otlp-grpc, port: 4317, targetPort: otlp-grpc }

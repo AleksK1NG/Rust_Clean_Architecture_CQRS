@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="921" viewBox="0 0 1160 921" role="img"><title>POST /api/v1/orders    ·    Axum middleware</title><desc>Read top to bottom. Dashed arrows show returns. The handler opens the database transaction after Catalog responds.</desc>
+<rect x="0" y="0" width="1160" height="921" rx="14" fill="#f4f7fb"/>
+<rect x="0" y="0" width="1160" height="92" rx="12" fill="#102940"/>
+<rect x="0" y="72" width="1160" height="20" rx="0" fill="#102940"/>
+<text x="29" y="30" fill="#8de1d6" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">ORDERS   /   01    HTTP</text>
+<text x="28" y="69" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="start">POST /api/v1/orders    ·    Axum middleware</text>
+<rect x="22" y="109" width="124" height="39" rx="8" fill="#455c72"/>
+<text x="84" y="135" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Caller</text>
+<rect x="154" y="109" width="124" height="39" rx="8" fill="#2258ae"/>
+<text x="216" y="135" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">HTTP layers</text>
+<rect x="286" y="109" width="124" height="39" rx="8" fill="#00796c"/>
+<text x="348" y="135" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Controller</text>
+<rect x="418" y="109" width="124" height="39" rx="8" fill="#6544a5"/>
+<text x="480" y="135" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Use case</text>
+<rect x="550" y="109" width="124" height="39" rx="8" fill="#98471d"/>
+<text x="612" y="135" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Catalog</text>
+<text x="721" y="135" fill="#455c72" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">CALL SEQUENCE</text>
+<rect x="14" y="155" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 153 L84 208" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 153 L216 208" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 153 L348 208" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 153 L480 208" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 153 L612 208" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M84 180 L216 180" stroke="#455c72" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<circle cx="84" cy="180" r="5" fill="#455c72"/><path d="M216 180 l-12 -7 v14 Z" fill="#455c72"/>
+<text x="671" y="186" fill="#455c72" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">01</text>
+<text x="703" y="186" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">POST /api/v1/orders</text>
+<path d="M84 208 L84 263" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 208 L216 263" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 208 L348 263" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 208 L480 263" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 208 L612 263" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 225 h40 v20 h-40" fill="none" stroke="#2258ae" stroke-width="3"/>
+<circle cx="216" cy="225" r="5" fill="#2258ae"/><path d="M216 245 l12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="241" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">02</text>
+<text x="703" y="241" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">tracing_middleware</text>
+<rect x="14" y="265" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 263 L84 318" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 263 L216 318" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 263 L348 318" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 263 L480 318" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 263 L612 318" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 280 h40 v20 h-40" fill="none" stroke="#2258ae" stroke-width="3"/>
+<circle cx="216" cy="280" r="5" fill="#2258ae"/><path d="M216 300 l12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="296" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">03</text>
+<text x="703" y="296" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">error_envelope_middleware</text>
+<path d="M84 318 L84 373" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 318 L216 373" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 318 L348 373" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 318 L480 373" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 318 L612 373" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 335 h40 v20 h-40" fill="none" stroke="#2258ae" stroke-width="3"/>
+<circle cx="216" cy="335" r="5" fill="#2258ae"/><path d="M216 355 l12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="351" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">04</text>
+<text x="703" y="351" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">request_logger_middleware</text>
+<rect x="14" y="375" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 373 L84 428" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 373 L216 428" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 373 L348 428" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 373 L480 428" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 373 L612 428" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 390 h40 v20 h-40" fill="none" stroke="#2258ae" stroke-width="3"/>
+<circle cx="216" cy="390" r="5" fill="#2258ae"/><path d="M216 410 l12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="406" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">05</text>
+<text x="703" y="406" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">http_metrics_middleware</text>
+<path d="M84 428 L84 483" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 428 L216 483" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 428 L348 483" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 428 L480 483" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 428 L612 483" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 445 h40 v20 h-40" fill="none" stroke="#2258ae" stroke-width="3"/>
+<circle cx="216" cy="445" r="5" fill="#2258ae"/><path d="M216 465 l12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="461" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">06</text>
+<text x="703" y="461" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">async_context_middleware</text>
+<rect x="14" y="485" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 483 L84 538" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 483 L216 538" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 483 L348 538" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 483 L480 538" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 483 L612 538" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 500 h40 v20 h-40" fill="none" stroke="#2258ae" stroke-width="3"/>
+<circle cx="216" cy="500" r="5" fill="#2258ae"/><path d="M216 520 l12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="516" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">07</text>
+<text x="703" y="516" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">CatchPanicLayer → TimeoutLayer</text>
+<path d="M84 538 L84 593" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 538 L216 593" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 538 L348 593" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 538 L480 593" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 538 L612 593" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 565 L348 565" stroke="#2258ae" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<circle cx="216" cy="565" r="5" fill="#2258ae"/><path d="M348 565 l-12 -7 v14 Z" fill="#2258ae"/>
+<text x="671" y="571" fill="#2258ae" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">08</text>
+<text x="703" y="571" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">ApiJson → commands::create_order</text>
+<rect x="14" y="595" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 593 L84 648" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 593 L216 648" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 593 L348 648" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 593 L480 648" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 593 L612 648" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 620 L480 620" stroke="#00796c" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<circle cx="348" cy="620" r="5" fill="#00796c"/><path d="M480 620 l-12 -7 v14 Z" fill="#00796c"/>
+<text x="671" y="626" fill="#00796c" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">09</text>
+<text x="703" y="626" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">CreateOrderCommandHandler::handle</text>
+<path d="M84 648 L84 703" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 648 L216 703" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 648 L348 703" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 648 L480 703" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 648 L612 703" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 665 h40 v20 h-40" fill="none" stroke="#6544a5" stroke-width="3"/>
+<circle cx="480" cy="665" r="5" fill="#6544a5"/><path d="M480 685 l12 -7 v14 Z" fill="#6544a5"/>
+<text x="671" y="681" fill="#6544a5" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">10</text>
+<text x="703" y="681" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">validate_and_normalize</text>
+<rect x="14" y="705" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 703 L84 758" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 703 L216 758" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 703 L348 758" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 703 L480 758" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 703 L612 758" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 730 L612 730" stroke="#6544a5" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<circle cx="480" cy="730" r="5" fill="#6544a5"/><path d="M612 730 l-12 -7 v14 Z" fill="#6544a5"/>
+<text x="671" y="736" fill="#6544a5" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">11</text>
+<text x="703" y="736" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">CatalogHttpClient::lookup_products</text>
+<path d="M84 758 L84 813" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 758 L216 813" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 758 L348 813" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 758 L480 813" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 758 L612 813" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 785 L480 785" stroke="#98471d" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+<circle cx="612" cy="785" r="5" fill="#98471d"/><path d="M480 785 l12 -7 v14 Z" fill="#98471d"/>
+<text x="671" y="791" fill="#98471d" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">12</text>
+<text x="703" y="791" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">Vec&lt;CatalogProduct&gt;</text>
+<rect x="14" y="815" width="1132" height="50" rx="8" fill="#ffffff"/>
+<path d="M84 813 L84 868" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M216 813 L216 868" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M348 813 L348 868" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 813 L480 868" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M612 813 L612 868" stroke="#b7c8da" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+<path d="M480 830 h40 v20 h-40" fill="none" stroke="#6544a5" stroke-width="3"/>
+<circle cx="480" cy="830" r="5" fill="#6544a5"/><path d="M480 850 l12 -7 v14 Z" fill="#6544a5"/>
+<text x="671" y="846" fill="#6544a5" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">13</text>
+<text x="703" y="846" fill="#102940" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="500" text-anchor="start">build_order → Order::create</text>
+<text x="24" y="904" fill="#455c72" font-family="Arial,sans-serif" font-size="17" font-weight="600" text-anchor="start">Read top to bottom. Dashed arrows show returns. The handler opens the database transaction after Catalog responds.</text>
+</svg>
